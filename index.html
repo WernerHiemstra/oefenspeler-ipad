@@ -1009,6 +1009,7 @@ const IPAD=location.protocol==='https:'&&!location.port&&!/^(localhost|127\.|\[)
 async function ipadReady(){
   if(!IPAD)return;
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='oef-store.js';sc.onload=res;sc.onerror=()=>rej(new Error('oef-store.js niet geladen'));document.head.appendChild(sc)});
   const reg=await navigator.serviceWorker.register('sw.js');
   if(navigator.serviceWorker.controller)return;
   await new Promise(res=>{navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});
@@ -1028,11 +1029,10 @@ async function importFiles(files){
   files=[...files];if(!files.length)return;
   $('upBox').hidden=false;let last=null;
   for(const f of files){$('upStatus').textContent=f.name+' importeren…';$('upBar').style.width='30%';
-    try{const r=await fetch('/api/import',{method:'PUT',body:f});const d=await r.json();
-      if(!r.ok)throw new Error(d.error||'Importeren mislukt');last=d.items[0];
-      $('upBar').style.width='100%';$('upStatus').textContent=d.items.map(x=>x.name).join(', ')+' staat nu op je iPad.';
+    try{const items=await importPackage(f);last=items[0];
+      $('upBar').style.width='100%';$('upStatus').textContent=items.map(x=>x.name).join(', ')+' staat nu op je iPad.';
       await new Promise(r=>setTimeout(r,1500))}
-    catch(e){$('upStatus').textContent=f.name+': '+e.message;await new Promise(r=>setTimeout(r,4000))}}
+    catch(e){$('upStatus').textContent=f.name+' ('+Math.round(f.size/1e5)/10+' MB): '+e.message;await new Promise(r=>setTimeout(r,8000))}}
   $('upBox').hidden=true;$('upBar').style.width='0';
   await refresh();
 }
@@ -1192,7 +1192,8 @@ $('transcribe').onclick=transcribe;
 $('redo').onclick=transcribe;
 
 /* ---------- adding videos ---------- */
-function uploadOne(f){return new Promise((res,rej)=>{
+function uploadOne(f){if(IPAD){$('upStatus').textContent=f.name+' bewaren op je iPad…';return addMediaFile(f)}
+  return new Promise((res,rej)=>{
   const x=new XMLHttpRequest();x.open('PUT','/api/upload?name='+encodeURIComponent(f.name));
   x.upload.onprogress=e=>{if(e.lengthComputable){$('upBar').style.width=Math.round(e.loaded/e.total*100)+'%';$('upStatus').textContent=f.name+' uploaden… '+Math.round(e.loaded/e.total*100)+'%'}};
   x.onload=()=>{let d={};try{d=JSON.parse(x.responseText)}catch(e){}if(x.status===401){showLogin();rej(new Error('code nodig'))}else if(x.status>=200&&x.status<300)res(d);else rej(new Error(d.error||'Uploaden mislukt'))};
@@ -2188,6 +2189,7 @@ function spScoreUi(){
   else{const im=document.createElement('img');setMedia(im,sp.id,'?v='+sp.size);im.alt='Bladmuziek van '+sp.name;box.appendChild(im)}
 }
 async function uploadScore(id,f){
+  if(IPAD)return putScoreFile(id,f);
   const r=await fetch('/api/videos/'+id+'/score?name='+encodeURIComponent(f.name),{method:'PUT',body:f,credentials:'same-origin'});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Uploaden mislukt');return d}
 async function spUploadScore(f){if(!sp)return;$('sScoreStatus').textContent='Uploaden…';
