@@ -1044,7 +1044,7 @@ async function toIpad(it,btn){
     btn.disabled=false;btn.classList.add('ok');btn.textContent='Staat klaar voor je iPad';btn.title=d.path;
     $('access').hidden=false;
     const msg=document.getElementById('exportMsg')||document.createElement('span');msg.id='exportMsg';msg.style.display='block';msg.style.marginTop='6px';
-    msg.textContent='"'+d.name+'" staat in iCloud Drive in de map '+d.folder+'. Open op je iPad de Oefenspeler, tik op Liedje importeren en kies dat bestand.';
+    msg.textContent='"'+d.name+'" staat klaar in de map Voor iPad (de Finder laat hem zien). Stuur hem met AirDrop naar je iPad: rechtermuisknop op het bestand, Deel, AirDrop. Op de iPad komt hij in Bestanden bij Downloads. Tik daarna in de Oefenspeler op je iPad op Liedje importeren en kies het bestand.';
     $('access').appendChild(msg)}
   catch(e){btn.textContent='Mislukt: '+e.message}
   setTimeout(()=>{btn.disabled=false;btn.classList.remove('ok');btn.textContent='Naar iPad'},6000);
@@ -1218,7 +1218,7 @@ async function boot(){
   try{const info=await api('/api/info');
     if(info.ipad){$('importBtn').hidden=false;const a=$('access');a.hidden=false;
       const mb=info.usage&&info.usage.used>=1e6?' Nu in gebruik: '+Math.round(info.usage.used/1e6)+' MB.':'';
-      a.textContent='Deze Oefenspeler bewaart alles op je iPad en werkt ook zonder wifi.'+mb+' Nieuwe liedjes zet je op je Mac klaar met Naar iPad en haal je hier binnen met Liedje importeren. Zet hem op je beginscherm (Deel-knop, Zet op beginscherm), dan blijft alles bewaard.'}
+      a.textContent='Deze Oefenspeler bewaart alles op je iPad en werkt ook zonder wifi.'+mb+' Nieuwe liedjes zet je op je Mac klaar met Naar iPad, stuur je met AirDrop naar deze iPad en haal je hier binnen met Liedje importeren (kies het bestand in Downloads). Zet hem op je beginscherm (Deel-knop, Zet op beginscherm), dan blijft alles bewaard.'}
     if(info.local&&info.addresses&&info.addresses.length){const a=$('access');a.hidden=false;a.textContent='';
       a.append('Op je iPad (zelfde wifi): ');const c=document.createElement('code');c.textContent='http://'+info.addresses[0]+':'+info.port;a.append(c,' · code ');
       const b=document.createElement('b');b.textContent=info.code;a.append(b);
