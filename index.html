@@ -443,10 +443,22 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .b-phbar{display:flex;gap:8px;flex-wrap:wrap}
 html:not(.phone) #bookPhQuiz{display:none}
 .view-book.quizzing .b-phbar{display:none}
+.b-seg{width:100%;border-radius:12px}
+.b-seg button{flex:1;height:40px;font-size:.92rem;font-weight:600;background:transparent}
+.b-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.b-seg button[aria-pressed="false"]{color:var(--muted)}
+.b-choose{display:grid;gap:10px}
+.b-choose p{margin:0;font-weight:600;text-align:center}
+.b-choose button{height:auto;min-height:60px;padding:10px 16px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:1.05rem;font-weight:600}
+.b-choose button small{font-size:.8rem;font-weight:400;opacity:.85}
+.b-choose .b-small,.b-q .b-small{min-height:0;height:44px;background:transparent;border-color:var(--line);border-bottom-width:1px;color:var(--muted);font-size:.95rem}
+#bookHear{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 /* phone: start screen with your songs */
 .view-phone{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:10px}
-.view-phone h1{font-family:var(--f-display);font-weight:800;font-size:1.8rem;margin:0;color:var(--ink)}
-.view-phone .sub{margin:-6px 0 6px;color:var(--muted);font-size:.9rem}
+.ph-top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.ph-top img{width:44px;height:44px;border-radius:11px;flex:none}
+.view-phone h1{font-family:var(--f-display);font-weight:800;font-size:1.6rem;margin:0;color:var(--ink);line-height:1.1}
+.view-phone .sub{margin:2px 0 0;color:var(--muted);font-size:.85rem}
 .view-phone .k{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:8px}
 .ph-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .ph-song{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:66px;height:auto}
@@ -455,11 +467,17 @@ html:not(.phone) #bookPhQuiz{display:none}
 .ph-song::after{content:'›';font-size:1.7rem;line-height:1;color:var(--accent)}
 .ph-msg{color:var(--muted);font-size:.92rem;margin:0;line-height:1.45}
 .ph-msg:empty{display:none}
-.ph-bar{margin-top:auto;display:flex;gap:8px;padding-top:16px}
-.ph-bar>*{flex:1;justify-content:center;text-align:center}
+.ph-bar{margin-top:auto;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding-top:16px}
+.ph-bar .btn{height:54px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:600}
+.ph-link{background:none;border:0;color:var(--muted);font-size:.95rem;height:40px;text-decoration:underline;text-underline-offset:3px}
 /* phone: the chord book as one column, buttons under your thumb */
-.phone .view-book .p-head .sub,.phone #bookToggle,.phone .view-book .p-head>[aria-hidden="true"]{display:none}
-.phone .view-book .b-title{font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.phone #bookToggle,.phone .view-book .p-head>[aria-hidden="true"],.phone #bookBackLbl{display:none}
+.phone .view-book .p-head{gap:10px;padding-block:8px}
+.phone #bookBack{height:44px;min-width:44px;padding:0;justify-content:center}
+.phone .view-book .b-title{font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.phone .view-book .p-head .sub{font-family:var(--f-body);font-size:.85rem}
+.phone #bookVidBox,.phone #bookOrderBox,.phone #bookQTally,.phone .b-info .tip,.phone .b-pick>.b-bass{display:none!important}
+.phone .b-pick.quizzing #bookSeg{display:none}
 .phone .b-main{display:flex;flex-direction:column;gap:12px;overflow:auto;padding:0 14px 0}
 .phone .b-pick,.phone .b-show{display:contents}
 .phone .b-song{order:1;border:0;padding:0;margin:0;gap:10px;justify-items:stretch}
@@ -468,17 +486,27 @@ html:not(.phone) #bookPhQuiz{display:none}
 .phone #bookSong::-webkit-scrollbar{display:none}
 .phone #bookSong button{flex:none;height:46px}
 .phone .b-name{order:2;flex-direction:column;align-items:center;gap:6px;text-align:center}
-.phone .b-name .big{font-size:4.4rem}
+.phone .b-name .big{font-size:4.6rem}
+.phone .b-name{margin-top:4px}
 .phone .b-inv{font-size:1rem}
 .phone .b-qctx{order:3;text-align:center}
+.phone .view-book.quizzing .b-qctx{order:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:1rem}
 .phone #bookKb{order:4;max-height:none;flex:none}
 .phone .b-info{order:5;font-size:.98rem}
 .phone .b-free{order:6}
 .phone .b-pick>.b-bass{order:7}
 .phone .view-book.has-song .b-free{display:none}
 .phone .b-score{order:8}
-.phone .b-q{order:9;position:sticky;bottom:0;margin-top:auto;background:var(--bg);padding:10px 0 12px}
-.phone .b-q .b-btns button{flex:1 1 40%;height:52px}
+.phone .b-q{order:9;position:sticky;bottom:0;margin-top:auto;background:var(--bg);padding:10px 0 12px;gap:8px}
+.phone .b-qcount{order:-1;text-align:center;font-size:.9rem}
+.phone .b-q .b-btns button{flex:1 1 40%;height:56px;font-size:1.05rem}
+.phone .b-q .b-btns #bookQShow{flex-basis:100%}
+.phone .b-q .b-btns .b-small{height:44px;font-size:.95rem}
+.phone .b-good{border-color:var(--ok);color:var(--ok)}
+.phone .b-bad{border-color:var(--accent);color:var(--accent-text,var(--accent))}
+.phone #bookQMsg{text-align:center;margin:0;font-size:.9rem}
+.phone #bookQMsg:empty{display:none}
+.phone .b-choose{order:10;position:sticky;bottom:0;margin-top:auto;background:var(--bg);padding:10px 0 12px}
 .phone .b-phbar{order:10;position:sticky;bottom:0;margin-top:auto;background:var(--bg);padding:10px 0 12px;flex-wrap:nowrap}
 .phone .b-phbar button{flex:1;height:56px;font-size:1.05rem}
 .b-song .b-btns{justify-self:stretch}
@@ -615,17 +643,16 @@ a.btn{text-decoration:none}
 
   <!-- ===== phone: practise the chords of your songs on the go ===== -->
   <div class="view-phone" id="viewPhone" hidden>
-    <h1>Akkoorden oefenen</h1>
-    <p class="sub">Op deze telefoon · werkt ook zonder internet</p>
+    <div class="ph-top"><img src="apple-touch-icon.png" alt="" width="40" height="40"><div><h1>Akkoorden oefenen</h1><p class="sub">Werkt ook zonder internet</p></div></div>
     <div class="k">Mijn nummers</div>
     <ul class="ph-list" id="phList"></ul>
-    <p class="ph-msg" id="phEmpty" hidden>Nog geen nummers. Tik op je Mac bij een nummer op het telefoontje (Naar telefoon). Tik dan hieronder op Nummer toevoegen en kies het bestand in iCloud Drive, in de map Voor telefoon.</p>
+    <p class="ph-msg" id="phEmpty" hidden>Nog geen nummers. Tik op je Mac bij een nummer op Naar iPad: dan staat er ook een klein bestand voor je telefoon klaar. Tik hieronder op Nummer toevoegen en kies het in iCloud Drive, in de map Voor telefoon.</p>
     <p class="ph-msg" id="phMsg" role="status"></p>
     <div class="k">Los oefenen</div>
     <ul class="ph-list"><li><button class="ph-song" id="phFree"><span><b>Alle akkoorden</b><small>Kies zelf grondtoon, soort en ligging</small></span></button></li></ul>
     <div class="ph-bar">
-      <label class="btn big-btn" id="phAdd">+ Nummer toevoegen<input type="file" id="phImport" multiple hidden></label>
-      <button class="big-btn" id="phFull">Hele app</button>
+      <label class="btn big-btn primary" id="phAdd">Nummer toevoegen<input type="file" id="phImport" multiple hidden></label>
+      <button class="ph-link" id="phFull">Hele app openen</button>
     </div>
   </div>
 
@@ -774,7 +801,7 @@ a.btn{text-decoration:none}
   <div class="view-book" id="viewBook" hidden role="dialog" aria-label="Akkoordenboek">
     <header class="p-head">
       <button class="tbtn" id="bookBack"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg><span id="bookBackLbl">Terug</span></button>
-      <div class="title"><span class="b-title">Akkoordenboek</span><span class="sub">Kies een akkoord en een ligging</span></div>
+      <div class="title"><span class="b-title">Akkoordenboek</span><span class="sub" id="bookSub">Kies een akkoord en een ligging</span></div>
       <button class="tbtn icon-btn book-open" id="bookToggle" aria-pressed="true" aria-label="Akkoordenboek sluiten" title="Terug (Esc of K)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></button>
       <button class="tbtn icon-btn" tabindex="-1" aria-hidden="true" style="visibility:hidden"><svg width="24" height="24" viewBox="0 0 24 24"></svg></button>
     </header>
@@ -782,6 +809,7 @@ a.btn{text-decoration:none}
       <section class="s-card b-pick" aria-label="Akkoord kiezen">
         <div class="b-song" id="bookSongBox" hidden>
           <div class="k" id="bookSongLbl">In dit nummer</div>
+          <div class="seg b-seg" id="bookSeg" hidden><button data-v="1">Zoals in de video</button><button data-v="0">Grondligging</button></div>
           <div class="b-btns" id="bookSong"></div>
           <label class="b-bass" id="bookVidBox" hidden><input type="checkbox" id="bookVid" checked> Zoals in de video</label>
           <button class="primary" id="bookQuizBtn">Overhoor mij</button>
@@ -801,7 +829,7 @@ a.btn{text-decoration:none}
         <div class="b-info" id="bookInfo"></div>
         <div class="b-q" id="bookQ" hidden>
           <p class="b-qcount" id="bookQCount"></p>
-          <div class="b-btns"><button class="primary" id="bookQShow">Laat zien</button><button id="bookQGood" hidden>Had ik goed</button><button id="bookQBad" hidden>Had ik fout</button><button id="bookQListen" aria-pressed="false">Meeluisteren</button><button id="bookQStop">Stoppen</button></div>
+          <div class="b-btns"><button class="primary" id="bookQShow">Laat zien</button><button class="b-good" id="bookQGood" hidden>Goed</button><button class="b-bad" id="bookQBad" hidden>Fout</button><button class="b-small" id="bookQListen" aria-pressed="false">Meeluisteren</button><button class="b-small" id="bookQStop">Stoppen</button></div>
           <div class="s-listen" id="bookListenBox" hidden>
             <div class="meter" aria-hidden="true"><i id="bookLevel"></i></div>
             <label>Hoe streng <select id="bookStrict"><option value="0">Soepel</option><option value="1" selected>Normaal</option><option value="2">Streng</option></select></label>
@@ -809,7 +837,13 @@ a.btn{text-decoration:none}
           <p class="hint" id="bookQMsg"></p>
         </div>
         <div class="b-score" id="bookScore" hidden></div>
-        <div class="b-phbar" id="bookPhBar"><button id="bookHear">Laat horen</button><button class="primary" id="bookPhQuiz">Overhoor mij</button></div>
+        <div class="b-phbar" id="bookPhBar"><button id="bookHear" aria-label="Laat horen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></svg><span>Laat horen</span></button><button class="primary" id="bookPhQuiz">Overhoor mij</button></div>
+        <div class="b-choose" id="bookChoose" hidden>
+          <p>Hoe wil je overhoord worden?</p>
+          <button class="primary" id="bookChOrder">Op volgorde van het nummer<small>met de tekst erbij</small></button>
+          <button id="bookChMix">Door elkaar<small>12 vragen, foute akkoorden komen vaker terug</small></button>
+          <button class="b-small" id="bookChNo">Annuleer</button>
+        </div>
       </section>
     </main>
   </div>
@@ -1314,7 +1348,8 @@ document.addEventListener('drop',e=>{if(!e.dataTransfer||!e.dataTransfer.files.l
 async function boot(){
   $('appMain').hidden=false;sizeOverlay();sizeMini();
   try{const info=await api('/api/info');
-    if(info.ipad){$('importBtn').hidden=false;const a=$('access');a.hidden=false;
+    // iPad and phone only play what the Mac sends: adding videos or sheet music happens on the Mac
+    if(info.ipad){$('importBtn').hidden=false;$('addIn').closest('label').hidden=true;$('addSheet').hidden=true;const a=$('access');a.hidden=false;
       const mb=info.usage&&info.usage.used>=1e6?' Nu in gebruik: '+Math.round(info.usage.used/1e6)+' MB.':'';
       a.textContent='Deze Oefenspeler bewaart alles op je iPad en werkt ook zonder wifi.'+mb+' Nieuwe liedjes zet je op je Mac klaar met Naar iPad, stuur je met AirDrop naar deze iPad en haal je hier binnen met Liedje importeren (kies het bestand in Downloads). Zet hem op je beginscherm (Deel-knop, Zet op beginscherm), dan blijft alles bewaard.'}
     if(info.local&&info.addresses&&info.addresses.length){const a=$('access');a.hidden=false;a.textContent='';
@@ -2817,12 +2852,16 @@ function bkDraw(vo){
   const kb=$('bookKb');kb.textContent='';
   const marks=new Map();vo.rh.forEach(x=>marks.set(x.m,{h:'rh',n:x.n,f:x.f}));
   if(bk.bass)for(const x of (vo.lhs||(vo.lh?[vo.lh]:[])))if(!marks.has(x.m))marks.set(x.m,{h:'lh',n:x.n,f:x.f});
-  let lo=Infinity,hi=-Infinity;for(const m of marks.keys()){lo=Math.min(lo,m);hi=Math.max(hi,m)}
-  if(!marks.size){lo=48;hi=83}
+  // range: the keys shown, or (quiz question) the keys of the answer, so the keyboard doesn't jump on reveal
+  let lo=Infinity,hi=-Infinity;const span=vo.range?[...vo.range.rh,...(vo.range.lhs||(vo.range.lh?[vo.range.lh]:[]))].map(x=>x.m):[...marks.keys()];
+  for(const m of span){lo=Math.min(lo,m);hi=Math.max(hi,m)}
+  if(lo===Infinity){lo=48;hi=83}
   // fixed: always the same stretch of keys (C2 to B5, wide enough for every chord here)
   if(kbFixed()){lo=Math.min(36,lo);hi=Math.max(83,hi)}
-  lo-=((lo%12)+12)%12;hi+=11-hi%12;
-  const WW=30,HH=150,BW=18,BH=92,whites=whitesBetween(lo,hi);
+  // phone: just two white keys around the chord, so the keys are as big as possible
+  if(PHONE){for(let k=0;k<2;k++){lo--;while(isBlack(lo))lo--;hi++;while(isBlack(hi))hi++}}
+  else{lo-=((lo%12)+12)%12;hi+=11-hi%12}
+  const WW=30,HH=PHONE?185:150,BW=18,BH=PHONE?112:92,whites=whitesBetween(lo,hi);
   kb.setAttribute('viewBox','0 -26 '+(whites.length*WW)+' '+(HH+26));
   const finger=(x,f)=>{kb.appendChild(svgEl('circle',{cx:x,cy:-13,r:11,style:'fill:var(--surface);stroke:var(--ink,#333);stroke-width:1.5'}));
     kb.appendChild(svgEl('text',{x,y:-8.5,'text-anchor':'middle','font-size':13,'font-weight':700,style:'fill:var(--ink,#333)'},String(f)))};
@@ -2843,28 +2882,31 @@ function bkRender(){
   bkButtons('bookKind',BK_KINDS,bk.from?null:bk.kind,v=>{bk.kind=v;bk.from=null;bkRender()});
   const n=vo?vo.n:3,invs=[[0,'Grondligging'],[1,'1e omkering'],[2,'2e omkering']];if(n>=4)invs.push([3,'3e omkering']);
   bkButtons('bookInv',invs.slice(0,Math.max(1,Math.min(n,4))),vo?vo.inv:0,v=>{if(vo&&vo.video&&v===vo.inv)return;bk.inv=v;bk.video=false;bkRender()});
-  const hasVid=!!(bk.from&&bkVideoNotes(bk.from,bk.ci));$('bookVidBox').hidden=!hasVid;$('bookVid').checked=hasVid&&bk.video;
+  const hasVid=!!(bk.from&&bkVideoNotes(bk.from,bk.ci));
+  $('bookSeg').hidden=!PHONE||!hasVid;[...$('bookSeg').children].forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='1')===(hasVid&&bk.video))));$('bookVidBox').hidden=!hasVid;$('bookVid').checked=hasVid&&bk.video;
   const song=bkSongChords();$('bookSongBox').hidden=!song.length;$('bookQuizBtn').hidden=$('bookPhQuiz').hidden=song.length<2;
   $('bookOrderBox').hidden=song.length<2;$('bookOrder').checked=!!bk.order;$('viewBook').classList.toggle('has-song',song.length>0);
   bkButtons('bookSong',song.map(c=>[c,bkPretty(c)]),bk.from,v=>{bk.from=v;bk.ci=null;bk.inv=0;bk.video=true;bkRender()});
+  if(PHONE){const on=$('bookSong').querySelector('[aria-pressed="true"]');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}
   $('bookBass').checked=bk.bass;$('bookFixed').checked=kbFixed();
   $('bookName').textContent=bkPretty(vo?vo.name:(bk.from||bkName()));
   const info=$('bookInfo');info.textContent='';
   if(!vo){$('bookKb').textContent='';$('bookInvName').textContent='';info.textContent='Dit akkoord ken ik niet.';store.set('oef-book',bk);return}
-  $('bookInvName').textContent=vo.video?'zoals in de video · '+vo.grip.replace('Rechts: ','rechts ').replace(' · Links: ',', links '):INV[vo.inv]+' · '+vo.rh[0].n+' onderin';
+  $('bookInvName').textContent=vo.video?(PHONE?'':'zoals in de video · ')+vo.grip.replace('Rechts: ','rechts ').replace(' · Links: ',', links '):INV[vo.inv]+' · '+vo.rh[0].n+' onderin';
   bkDraw(vo);
   const line=(k,html)=>{const d=document.createElement('div');d.innerHTML='';const s1=document.createElement('span');s1.textContent=k+' ';d.appendChild(s1);html.forEach((x,i)=>{if(i)d.append(' – ');const b=document.createElement('b');b.textContent=x;d.appendChild(b)});info.appendChild(d)};
   line('Rechts:',vo.rh.map(x=>x.n+' ('+x.f+')'));
   if(bk.bass&&vo.video&&vo.lhs.length)line('Links:',vo.lhs.map(x=>x.n+' ('+x.f+')'));
   else if(bk.bass&&vo.lh)line(vo.slash?'Links, bas:':'Links, grondtoon:',[vo.lh.n+' ('+vo.lh.f+')']);
-  const tip=document.createElement('div');tip.className='vid';tip.textContent='Cijfers zijn vingers: 1 duim, 2 wijsvinger, 3 middelvinger, 4 ringvinger, 5 pink.';info.appendChild(tip);
+  const tip=document.createElement('div');tip.className='vid tip';tip.textContent='Cijfers zijn vingers: 1 duim, 2 wijsvinger, 3 middelvinger, 4 ringvinger, 5 pink.';info.appendChild(tip);
   const vt=bk.from&&!vo.video?bkVideoText(bk.from):'';
   if(vt){const d=document.createElement('div');d.className='vid';d.textContent='In de video: '+vt.replace('Rechts: ','rechts ').replace(' · Links: ',', links ')+'.';info.appendChild(d)}
   store.set('oef-book',bk);
 }
 function bookOpen(from){bkPrev=typeof from==='string'?from:!$('viewPlay').hidden?'play':!$('viewSheet').hidden?'sheet':'lib';
   const ph=bkPrev==='phone'||bkPrev==='phfree';
-  document.querySelector('#viewBook .b-title').textContent=bkPrev==='phone'&&phSong?phSong.title:'Akkoordenboek';
+  document.querySelector('#viewBook .b-title').textContent=bkPrev==='phone'&&phSong?phSong.name:'Akkoordenboek';
+  $('bookSub').textContent=bkPrev==='phone'&&phSong?phSong.label:PHONE?'':'Kies een akkoord en een ligging';$('bookChoose').hidden=true;
   if(bkPrev==='play'&&!v.paused)v.pause();
   if(bkPrev==='sheet'){if(typeof met!=='undefined'&&met.on)metStop()}
   $('bookBackLbl').textContent=ph?'Nummers':bkPrev==='play'?'Terug naar video':bkPrev==='sheet'?'Terug naar blad':'Bibliotheek';
@@ -2880,7 +2922,14 @@ document.addEventListener('keydown',e=>{if((e.key!=='k'&&e.key!=='K')||e.metaKey
 $('bookVid').onchange=()=>{if(bkq.on){bk.video=$('bookVid').checked;bkqInv();bkqRender();bkqArm();return}const cur=bkVoicing();bk.video=$('bookVid').checked;if(!bk.video)bk.inv=cur&&cur.video&&cur.inv>=0?cur.inv:0;bkRender()};
 $('bookBass').onchange=()=>{bk.bass=$('bookBass').checked;bkRender()};
 $('bookOrder').onchange=()=>{bk.order=$('bookOrder').checked;store.set('oef-book',bk)};
-$('bookHear').onclick=bkHear;$('bookPhQuiz').onclick=bkqStart;
+$('bookHear').onclick=bkHear;
+// on the phone you choose how to be quizzed: in song order (with the words) or mixed up
+$('bookPhQuiz').onclick=()=>{if(!bkSrcSheet())return bkqStart();$('bookPhBar').hidden=true;$('bookChoose').hidden=false};
+const bkChooseEnd=()=>{$('bookChoose').hidden=true;$('bookPhBar').hidden=false};
+$('bookChOrder').onclick=()=>{bk.order=true;bkChooseEnd();bkqStart()};
+$('bookChMix').onclick=()=>{bk.order=false;bkChooseEnd();bkqStart()};
+$('bookChNo').onclick=bkChooseEnd;
+$('bookSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('bookVid').checked=b.dataset.v==='1';$('bookVid').onchange()};
 // "Laat horen": play the chord as shown (bass first, then the right hand)
 function bkHear(){const vo=bkVoicing();if(!vo||!actx())return;const t=AC.currentTime+.03;
   const lhs=bk.bass?(vo.lhs||(vo.lh?[vo.lh]:[])):[];lhs.forEach(x=>tone(x.m,t,2.4,.17));
@@ -2919,7 +2968,8 @@ function bkqNext(){clearTimeout(bkq.t);if(bkq.n>=bkqRound())return bkqEnd();
 // without "Zoals in de video" every question asks a random inversion, so you learn them all
 function bkqInv(){if(bk.video&&bkVideoNotes(bkq.cur,bk.ci))return;let n=3;try{const vo=voicing(bkq.cur);if(vo)n=vo.rh.length}catch(e){}bk.inv=Math.floor(Math.random()*Math.min(n,4))}
 function bkqRender(){
-  $('bookQCount').textContent=(bkq.order?'Akkoord ':'Vraag ')+bkq.n+' van '+bkqRound();bkqCtx();
+  {const st=Object.values(bkq.stats),g=st.reduce((a,x)=>a+x.good,0);
+    $('bookQCount').textContent=(bkq.order?'Akkoord ':'Vraag ')+bkq.n+' van '+bkqRound()+(PHONE&&bkq.n>1?' · '+g+' goed':'')}bkqCtx();
   const st=Object.values(bkq.stats),g=st.reduce((a,x)=>a+x.good,0),b=st.reduce((a,x)=>a+x.bad,0);
   $('bookQTally').hidden=false;$('bookQTally').textContent='Tot nu toe: '+g+' goed, '+b+' fout';
   $('bookVidBox').hidden=!bkVideoNotes(bkq.cur,bk.ci);$('bookVid').checked=bk.video;
@@ -2927,10 +2977,10 @@ function bkqRender(){
   const vo=bkVoicing();
   let ask='Speel dit akkoord';
   if(vo){const lo=vo.rh[0]?vo.rh[0].n:'';ask='Speel in '+(vo.inv>=0?INV[vo.inv]+' ('+lo+' onderin)':lo+' onderin');
-    if(bk.bass&&vo.lh)ask+=', links '+vo.lh.n;if(vo.video)ask+=', zoals in de video'}
+    if(bk.bass&&vo.lh)ask+=', links '+vo.lh.n;if(vo.video&&!PHONE)ask+=', zoals in de video'}
   $('bookName').textContent=bkPretty(bkq.cur);$('bookInvName').textContent=ask;
-  bkDraw({rh:[],lhs:[],lh:null});$('bookInfo').textContent='';
-  if(!lsn.on||lsn.mode!=='book')$('bookQMsg').textContent='Speel het akkoord en tik dan op Laat zien. Of zet Meeluisteren aan, dan hoor ik zelf of het goed is.'}
+  bkDraw({rh:[],lhs:[],lh:null,range:vo});$('bookInfo').textContent='';
+  if(!lsn.on||lsn.mode!=='book')$('bookQMsg').textContent=PHONE?'':'Speel het akkoord en tik dan op Laat zien. Of zet Meeluisteren aan, dan hoor ik zelf of het goed is.'}
 // what the microphone must hear: the keys as the book would show them
 function bkqNeed(){const vo=bkVoicing();if(!vo)return null;
   if(vo.video){const rh=[...new Set(vo.rh.map(x=>x.m%12))];return{rh,bass:vo.lh?vo.lh.m%12:rh[0]}}
@@ -2997,7 +3047,7 @@ async function phOpen(it){$('phMsg').textContent='';
   sheetData=null;sheet=parseSheet(d.text);events=(d.events||[]).filter(e=>isFinite(e.t)&&e.i>=0&&e.i<sheet.chords.length).sort((a,b)=>a.t-b.t);
   setNotes(null);if(it.type!=='sheet'&&events.length){try{setNotes(await api('/api/videos/'+it.id+'/notes'))}catch(e){}}
   const g=verGroup(it.id),m=g&&g.members.find(x=>x.id===it.id);
-  phSong={id:it.id,title:(g?g.name:it.name)+(m?' · '+m.label:'')};
+  phSong={id:it.id,name:g?g.name:it.name,label:m?m.label:''};
   store.set('oef-ph-n-'+it.id,new Set(sheet.chords.map(c=>c.name)).size);store.set('oef-ph-at-'+it.id,Date.now());
   bk.from=null;bk.ci=null;bk.inv=0;bk.video=true;bookOpen('phone')}
 $('phFree').onclick=()=>{bk.from=null;bk.ci=null;bookOpen('phfree')};
