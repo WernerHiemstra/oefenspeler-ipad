@@ -1821,8 +1821,11 @@ function markLoop(){
   const box=$('sheetBody');
   box.querySelectorAll('.inloop,.outloop').forEach(el=>el.classList.remove('inloop','outloop'));
   if(!on){box.classList.remove('looping');return}
-  const ins=new Set();const k0=evIndexAt(A+0.05);if(k0>=0&&events[k0].t<B)ins.add(events[k0].i);
-  for(const e of events)if(e.t>A+0.05&&e.t<B-0.1)ins.add(e.i);
+  // chords that start inside the stretch; fragments start a little before their first chord
+  const ins=new Set();let first=null;
+  for(const e of events)if(e.t>A+0.05&&e.t<B-0.1){ins.add(e.i);if(first==null)first=e.t}
+  // the chord still sounding at A only counts when it really plays a while inside the loop
+  const k0=evIndexAt(A+0.05);if(k0>=0&&(first==null?B:first)-A>0.8)ins.add(events[k0].i);
   if(!ins.size){box.classList.remove('looping');return}
   box.classList.add('looping');
   let firstLine=null;
