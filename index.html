@@ -234,7 +234,8 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .lib-item form input,.lib-item form button{height:48px;font-size:1rem}
 .access{border:0;padding:0;font-size:.95rem}
 .lib-item{position:relative}
-.lib-item.has-ipad .pick{padding-right:52px}
+.lib-item.has-ipad .pick{padding-right:104px}
+.lib-item .tophone{right:62px}
 .lib-item .toipad{position:absolute;top:14px;right:14px;width:42px;height:42px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .lib-item .toipad:hover{color:var(--ink)}
 .lib-item .toipad.ok{color:var(--ok);border-color:var(--ok)}
@@ -356,6 +357,17 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .p-bar #tapBtn{min-width:160px;font-size:1.4rem}
 .p-bar #quizReveal{min-width:220px;font-size:1.25rem}
 .p-bar #quizGood,.p-bar #quizBad{min-width:160px;font-weight:600}
+/* guess mode in the bottom bar: text on the left (question, what the mic hears), all controls in one row on the right */
+.p-bar #quizBar{flex-wrap:nowrap;align-items:center}
+.p-bar #quizBar .quiz-text{flex:1;min-width:200px;display:flex;flex-direction:column;gap:4px}
+.p-bar #quizBar .quiz-text p{flex:none;min-width:0}
+.p-bar #quizBar .quiz-text .hint{font-size:.9rem;line-height:1.3;margin:0}
+.p-bar #quizBar .row{flex-wrap:nowrap;align-items:center}
+.p-bar #quizListenBox{flex-direction:column;align-items:stretch;justify-content:center;gap:6px;height:64px;box-sizing:border-box;padding:6px 12px;flex-wrap:nowrap}
+.p-bar #quizListenBox .meter{width:auto}
+.p-bar #quizListenBox label{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);white-space:nowrap}
+.p-bar #quizListenBox select{font-size:.95rem;padding:2px 6px}
+@media (orientation:portrait),(max-width:900px){.p-bar #quizBar{flex-wrap:wrap}.p-bar #quizBar .row{flex-wrap:wrap}}
 
 /* drawer + modal */
 .drawer{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end;background:var(--scrim)}
@@ -427,6 +439,49 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .b-tally{margin:0;font-size:1rem}
 .b-song{display:grid;gap:12px;justify-items:start;padding-bottom:20px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 .b-song .k{margin-bottom:0}
+.b-qctx{margin:0;font-size:1.05rem;color:var(--muted);line-height:1.4}
+.b-qctx b{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.b-phbar{display:flex;gap:8px;flex-wrap:wrap}
+html:not(.phone) #bookPhQuiz{display:none}
+.view-book.quizzing .b-phbar{display:none}
+/* phone: start screen with your songs */
+.view-phone{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:10px}
+.view-phone h1{font-family:var(--f-display);font-weight:800;font-size:1.8rem;margin:0;color:var(--ink)}
+.view-phone .sub{margin:-6px 0 6px;color:var(--muted);font-size:.9rem}
+.view-phone .k{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.ph-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ph-song{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:66px;height:auto}
+.ph-song b{display:block;font-size:1.08rem;color:var(--ink)}
+.ph-song small{display:block;color:var(--muted);font-size:.84rem;margin-top:3px;font-weight:400}
+.ph-song::after{content:'›';font-size:1.7rem;line-height:1;color:var(--accent)}
+.ph-msg{color:var(--muted);font-size:.92rem;margin:0;line-height:1.45}
+.ph-msg:empty{display:none}
+.ph-bar{margin-top:auto;display:flex;gap:8px;padding-top:16px}
+.ph-bar>*{flex:1;justify-content:center;text-align:center}
+/* phone: the chord book as one column, buttons under your thumb */
+.phone .view-book .p-head .sub,.phone #bookToggle,.phone .view-book .p-head>[aria-hidden="true"]{display:none}
+.phone .view-book .b-title{font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.phone .b-main{display:flex;flex-direction:column;gap:12px;overflow:auto;padding:0 14px 0}
+.phone .b-pick,.phone .b-show{display:contents}
+.phone .b-song{order:1;border:0;padding:0;margin:0;gap:10px;justify-items:stretch}
+.phone #bookSongLbl,.phone #bookQuizBtn,.phone #bookFixedBox{display:none}
+.phone #bookSong{flex-wrap:nowrap;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.phone #bookSong::-webkit-scrollbar{display:none}
+.phone #bookSong button{flex:none;height:46px}
+.phone .b-name{order:2;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.phone .b-name .big{font-size:4.4rem}
+.phone .b-inv{font-size:1rem}
+.phone .b-qctx{order:3;text-align:center}
+.phone #bookKb{order:4;max-height:none;flex:none}
+.phone .b-info{order:5;font-size:.98rem}
+.phone .b-free{order:6}
+.phone .b-pick>.b-bass{order:7}
+.phone .view-book.has-song .b-free{display:none}
+.phone .b-score{order:8}
+.phone .b-q{order:9;position:sticky;bottom:0;margin-top:auto;background:var(--bg);padding:10px 0 12px}
+.phone .b-q .b-btns button{flex:1 1 40%;height:52px}
+.phone .b-phbar{order:10;position:sticky;bottom:0;margin-top:auto;background:var(--bg);padding:10px 0 12px;flex-wrap:nowrap}
+.phone .b-phbar button{flex:1;height:56px;font-size:1.05rem}
 .b-song .b-btns{justify-self:stretch}
 .b-song .b-bass{margin:0}
 #bookQuizBtn{margin-top:4px}
@@ -547,6 +602,7 @@ a.btn{text-decoration:none}
         <label class="btn primary big-btn">Video toevoegen<input type="file" id="addIn" accept="video/*,audio/*" multiple></label>
         <button class="big-btn" id="addSheet">Bladmuziek toevoegen</button>
         <label class="btn big-btn import-btn" id="importBtn" hidden>Liedje importeren<input type="file" id="importIn" multiple></label>
+        <button class="big-btn" id="phBack" hidden>Akkoorden oefenen</button>
         <button class="big-btn book-open" id="bookLib"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg> Akkoordenboek</button>
       </div>
     </div>
@@ -556,6 +612,22 @@ a.btn{text-decoration:none}
       <p class="hint" id="libEmpty" hidden style="font-size:1rem">Nog niets in je bibliotheek. Voeg een pianovideo toe (het pianomodel schrijft de noten vanzelf uit), of bladmuziek om akkoorden te oefenen.</p>
     </section>
     <p class="access" id="access" hidden></p>
+  </div>
+
+  <!-- ===== phone: practise the chords of your songs on the go ===== -->
+  <div class="view-phone" id="viewPhone" hidden>
+    <h1>Akkoorden oefenen</h1>
+    <p class="sub">Op deze telefoon · werkt ook zonder internet</p>
+    <div class="k">Mijn nummers</div>
+    <ul class="ph-list" id="phList"></ul>
+    <p class="ph-msg" id="phEmpty" hidden>Nog geen nummers. Tik op je Mac bij een nummer op het telefoontje (Naar telefoon). Tik dan hieronder op Nummer toevoegen en kies het bestand in iCloud Drive, in de map Voor telefoon.</p>
+    <p class="ph-msg" id="phMsg" role="status"></p>
+    <div class="k">Los oefenen</div>
+    <ul class="ph-list"><li><button class="ph-song" id="phFree"><span><b>Alle akkoorden</b><small>Kies zelf grondtoon, soort en ligging</small></span></button></li></ul>
+    <div class="ph-bar">
+      <label class="btn big-btn" id="phAdd">+ Nummer toevoegen<input type="file" id="phImport" multiple hidden></label>
+      <button class="big-btn" id="phFull">Hele app</button>
+    </div>
   </div>
 
   <!-- ===== practice ===== -->
@@ -676,14 +748,15 @@ a.btn{text-decoration:none}
         <div class="row"><button class="primary" id="autoAdd" hidden>Toevoegen aan blad</button><button class="primary" id="autoShift" hidden>Blad omzetten</button><button id="autoFrags" hidden>Stukken als fragment</button><button id="autoUndo" hidden>Ongedaan maken</button><button id="autoDone">Klaar</button></div>
       </div>
       <div class="mode-bar" id="quizBar" hidden>
-        <p id="quizQ"></p>
-        <div class="row"><button class="primary" id="quizReveal" hidden>Laat zien</button><button id="quizGood" hidden>Had ik goed</button><button id="quizBad" hidden>Had ik fout</button><button id="quizSkip" hidden>Overslaan</button><button id="quizListen" aria-pressed="false" title="De app luistert mee en speelt verder zodra je het akkoord goed speelt">Meeluisteren</button><button id="quizEnd">Raadmodus uit</button></div>
-        <div class="s-listen" id="quizListenBox" hidden>
+        <div class="quiz-text">
+          <p id="quizQ"></p>
+          <p id="quizLsnMsg" class="hint" hidden></p>
+          <p id="quizGrip" class="hint" hidden></p>
+        </div>
+        <div class="row"><button class="primary" id="quizReveal" hidden>Laat zien</button><button id="quizGood" hidden>Had ik goed</button><button id="quizBad" hidden>Had ik fout</button><button id="quizSkip" hidden>Overslaan</button><button id="quizListen" aria-pressed="false" title="De app luistert mee en speelt verder zodra je het akkoord goed speelt">Meeluisteren</button><div class="s-listen" id="quizListenBox" hidden>
           <div class="meter" aria-hidden="true"><i id="quizLevel"></i></div>
           <label>Hoe streng <select id="quizStrict"><option value="0">Soepel</option><option value="1" selected>Normaal</option><option value="2">Streng</option></select></label>
-        </div>
-        <p id="quizLsnMsg" class="hint" hidden></p>
-        <p id="quizGrip" class="hint" hidden></p>
+        </div><button id="quizEnd">Raadmodus uit</button></div>
       </div>
     </nav>
   </div>
@@ -713,16 +786,18 @@ a.btn{text-decoration:none}
           <div class="b-btns" id="bookSong"></div>
           <label class="b-bass" id="bookVidBox" hidden><input type="checkbox" id="bookVid" checked> Zoals in de video</label>
           <button class="primary" id="bookQuizBtn">Overhoor mij</button>
+          <label class="b-bass" id="bookOrderBox"><input type="checkbox" id="bookOrder"> Overhoren in de volgorde van het nummer</label>
           <p class="hint b-tally" id="bookQTally" hidden></p>
         </div>
         <div class="b-free"><div class="k">Grondtoon</div><div class="b-btns" id="bookRoot"></div></div>
         <div class="b-free"><div class="k">Soort</div><div class="b-btns" id="bookKind"></div></div>
         <div class="b-free"><div class="k">Ligging</div><div class="b-btns" id="bookInv"></div></div>
         <label class="b-bass"><input type="checkbox" id="bookBass" checked> Bas met links</label>
-        <label class="b-bass"><input type="checkbox" id="bookFixed" checked> Vast klavier (verspringt niet)</label>
+        <label class="b-bass" id="bookFixedBox"><input type="checkbox" id="bookFixed" checked> Vast klavier (verspringt niet)</label>
       </section>
       <section class="s-card b-show" aria-label="Zo speel je het">
         <div class="b-name"><span class="big" id="bookName">C</span><span class="b-inv" id="bookInvName"></span></div>
+        <p class="b-qctx" id="bookQCtx" hidden></p>
         <svg id="bookKb" role="img" aria-label="Klavier met de toetsen van het akkoord"></svg>
         <div class="b-info" id="bookInfo"></div>
         <div class="b-q" id="bookQ" hidden>
@@ -735,6 +810,7 @@ a.btn{text-decoration:none}
           <p class="hint" id="bookQMsg"></p>
         </div>
         <div class="b-score" id="bookScore" hidden></div>
+        <div class="b-phbar" id="bookPhBar"><button id="bookHear">Laat horen</button><button class="primary" id="bookPhQuiz">Overhoor mij</button></div>
       </section>
     </main>
   </div>
@@ -1014,6 +1090,11 @@ function showNoteState(it){
 /* ---------- iPad version without a Mac ----------
    Hosted on its own https address (no port), the player runs on its own: sw.js answers the
    /api and /media requests from the iPad's own storage, and keeps the player for offline use. */
+// a phone: small touch screen (or ?telefoon in the address, to try it on the Mac)
+const PHONE=(()=>{const q=new URLSearchParams(location.search);if(q.has('telefoon'))store.set('oef-phone',q.get('telefoon')!=='0');
+  const f=store.get('oef-phone');if(f!==null)return!!f;
+  return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<520})();
+if(PHONE)document.documentElement.classList.add('phone');
 const IPAD=location.protocol==='https:'&&!location.port&&!/^(localhost|127\.|\[)/.test(location.hostname)&&'serviceWorker' in navigator;
 async function ipadReady(){
   if(!IPAD)return;
@@ -1050,17 +1131,19 @@ async function importFiles(files){
 $('importIn').addEventListener('change',e=>{importFiles(e.target.files);e.target.value=''});
 // on the Mac: put a song (with all its versions) in iCloud Drive for the iPad
 const IPAD_ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M12 7v7"></path><path d="M9 11l3 3 3-3"></path><path d="M11 18h2"></path></svg>';
+const PHONE_ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M11 18h2"></path></svg>';
 const OK_ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>';
-async function toIpad(it,btn){
+async function toIpad(it,btn,phone){
   btn.disabled=true;btn.style.opacity=.5;
-  try{const d=await api('/api/videos/'+it.id+'/export',{method:'POST'});
-    btn.disabled=false;btn.style.opacity='';btn.classList.add('ok');btn.innerHTML=OK_ICON;btn.title='Staat klaar voor je iPad';
+  try{const d=await api('/api/videos/'+it.id+'/export'+(phone?'?video=0':''),{method:'POST'});
+    btn.disabled=false;btn.style.opacity='';btn.classList.add('ok');btn.innerHTML=OK_ICON;btn.title=phone?'Staat klaar voor je telefoon':'Staat klaar voor je iPad';
     $('access').hidden=false;
     const msg=document.getElementById('exportMsg')||document.createElement('span');msg.id='exportMsg';msg.style.display='block';msg.style.marginTop='6px';
-    msg.textContent='"'+d.name+'" staat klaar in de map Voor iPad (de Finder laat hem zien). Stuur hem met AirDrop naar je iPad: rechtermuisknop op het bestand, Deel, AirDrop. Op de iPad komt hij in Bestanden bij Downloads. Tik daarna in de Oefenspeler op je iPad op Liedje importeren en kies het bestand.';
+    msg.textContent=phone?'"'+d.name+'" staat klaar in de map Voor telefoon, zonder video dus klein. Op je telefoon: open de Oefenspeler, tik op Nummer toevoegen, kies Bladeren en dan iCloud Drive › '+d.folder+'. Als hij daar nog niet staat, wacht dan even tot iCloud hem heeft overgezet.'
+      :'"'+d.name+'" staat klaar in de map Voor iPad (de Finder laat hem zien). Stuur hem met AirDrop naar je iPad: rechtermuisknop op het bestand, Deel, AirDrop. Op de iPad komt hij in Bestanden bij Downloads. Tik daarna in de Oefenspeler op je iPad op Liedje importeren en kies het bestand.';
     $('access').appendChild(msg)}
   catch(e){btn.style.opacity='';btn.title='Mislukt: '+e.message;btn.textContent='!'}
-  setTimeout(()=>{btn.disabled=false;btn.classList.remove('ok');btn.innerHTML=IPAD_ICON;btn.title='Naar iPad'},6000);
+  setTimeout(()=>{btn.disabled=false;btn.classList.remove('ok');btn.innerHTML=phone?PHONE_ICON:IPAD_ICON;btn.title=phone?'Naar telefoon (zonder video)':'Naar iPad'},6000);
 }
 
 /* ---------- talking to the Mac ---------- */
@@ -1126,7 +1209,9 @@ function renderLib(){
     ren.onclick=()=>{renameId=it.id;delArm=null;renderLib()};
     li.append(pick,chip,ren,del);
     if(!IPAD){const ip=document.createElement('button');ip.className='toipad';ip.innerHTML=IPAD_ICON;ip.title='Naar iPad';ip.setAttribute('aria-label',it.name+' naar je iPad zetten');
-      ip.onclick=()=>toIpad(it,ip);li.classList.add('has-ipad');li.append(ip)}
+      ip.onclick=()=>toIpad(it,ip);li.classList.add('has-ipad');li.append(ip);
+      const tp=document.createElement('button');tp.className='toipad tophone';tp.innerHTML=PHONE_ICON;tp.title='Naar telefoon (zonder video)';tp.setAttribute('aria-label',it.name+' naar je telefoon zetten, zonder video');
+      tp.onclick=()=>toIpad(it,tp,true);li.append(tp)}
     ul.appendChild(li);
   }
 }
@@ -1140,6 +1225,7 @@ async function refresh(){
     else{const was=cur.status;cur=it;showNoteState(it);if(it.status==='done'&&(was!=='done'||!notes.length))loadNotes(it)}}
   spOnRefresh();
   if(!renameId)renderLib();
+  phRender();
   pollT=setTimeout(refresh,library.some(x=>x.status==='busy'||x.status==='queued')?1200:8000);
 }
 function unselect(){sheetClear();cur=null;v.removeAttribute('src');v.load();drop.hidden=false;$('fileName').textContent='Nog geen video gekozen';setNotes(null);showNoteState(null);cal=null}
@@ -1241,7 +1327,7 @@ async function boot(){
         const c3=document.createElement('code');c3.textContent='http://'+h+':'+info.port+'/ca.crt';
         sec.append('Meeluisteren op je iPad gaat via ',c2,'. Eenmalig: open op je iPad ',c3,', kies Sta toe, installeer het profiel bij Instellingen > Profiel gedownload, en zet daarna bij Instellingen > Algemeen > Info > Certificaatvertrouwen "Oefenspeler op deze Mac" aan.');a.append(sec)}}}catch(e){}
   await refresh();
-  const last=store.get('oef-last'),it=library.find(x=>x.id===last&&x.type!=='sheet');if(it&&!cur)selectItem(it);
+  const last=store.get('oef-last'),it=library.find(x=>x.id===last&&x.type!=='sheet');if(it&&!cur&&!PHONE)selectItem(it);
 }
 
 function bindToggle(id,key){const b=$(id);b.setAttribute('aria-pressed',opts[key]);b.onclick=()=>{opts[key]=!opts[key];b.setAttribute('aria-pressed',opts[key]);store.set('oef-opts',opts);
@@ -2564,6 +2650,8 @@ function applyZoom(){
   if(tr!==lastZoom){lastZoom=tr;media.style.transform=tr==='none'?'':tr;if(Math.abs(s-zoomS)>.01){zoomS=s;sizeOverlay()}}
 }
 addEventListener('resize',()=>{lastZoom=''});
+// the stage can change size without the window resizing (e.g. the guess-mode bar growing when Meeluisteren is on): refit overlay + zoom
+if(window.ResizeObserver)new ResizeObserver(()=>{sizeOverlay();lastZoom=''}).observe(stage);
 
 /* ---------- frame loop ---------- */
 function pct(t){return v.duration?Math.max(0,Math.min(100,t/v.duration*100)):0}
@@ -2666,25 +2754,29 @@ addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
    A mode of its own: pick a root, a kind and an inversion and see how you play it, with
    note names and fingering. "In dit nummer" lists the chords of the song that is open. */
 // one setting for both keyboards (book and sheet practice); on by default
-function kbFixed(){const v=store.get('oef-kb-fixed');return v===null?true:!!v}
+function kbFixed(){if(PHONE)return false;const v=store.get('oef-kb-fixed');return v===null?true:!!v}
 const BK_ROOTS=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const BK_KINDS=[['','majeur'],['m','mineur'],['7','7'],['maj7','maj7'],['m7','m7'],['6','6'],['m6','m6'],['sus2','sus2'],['sus4','sus4'],['dim','dim'],['aug','aug']];
 const bk=Object.assign({root:'C',kind:'',inv:0,bass:true,from:null,video:true},store.get('oef-book')||{});
 let bkPrev=null;
 const bkPretty=n=>n.replace(/#/g,'♯').replace(/([A-G])b/g,'$1♭');
+// the chord sheet of the song you came from (the video, the sheet project, or a song picked on the phone)
+function bkSrcSheet(){return(bkPrev==='play'||bkPrev==='phone')&&sheet?sheet:bkPrev==='sheet'&&spSheet?spSheet:null}
 function bkSongChords(){
   // only the song you came from; from the library the book stands on its own
-  const list=bkPrev==='play'&&sheet?sheet.chords:bkPrev==='sheet'&&spSheet?spSheet.chords:[];
+  const sh=bkSrcSheet(),list=sh?sh.chords:[];
   const seen=[];for(const c of list||[])if(c&&c.name&&!seen.includes(c.name))seen.push(c.name);return seen}
 // how the video plays this chord (first time it comes along), if a video with a synced sheet is open
 function bkVideoText(name){
-  if($('viewPlay').hidden||!sheet||!events.length)return'';
+  if((bkPrev!=='phone'&&$('viewPlay').hidden)||!sheet||!events.length)return'';
   const ev=events.find(e=>sheet.chords[e.i]&&sheet.chords[e.i].name===name);if(!ev)return'';
   const g=videoGrip(ev.t+0.05);return g?g.text:''}
 // the keys the video really plays for this chord (the first time it comes along)
-function bkVideoNotes(name){
-  if($('viewPlay').hidden||!sheet||!events.length||!notes.length)return null;
-  const k=events.findIndex(e=>sheet.chords[e.i]&&sheet.chords[e.i].name===name);if(k<0)return null;
+// ci: this one place in the song (quiz in song order); otherwise the first time it comes along
+function bkVideoNotes(name,ci){
+  if((bkPrev!=='phone'&&$('viewPlay').hidden)||!sheet||!events.length||!notes.length)return null;
+  let k=ci!=null?events.findIndex(e=>e.i===ci):-1;
+  if(k<0)k=events.findIndex(e=>sheet.chords[e.i]&&sheet.chords[e.i].name===name);if(k<0)return null;
   const ev=events[k],end=k+1<events.length?events[k+1].t:ev.t+4,rh=new Set(),lh=new Set();
   for(let i=0;i<notes.length;i++){const n=notes[i];if(n[0]<ev.t-0.4)continue;if(n[0]>=end-0.4)break;(hands[i]?rh:lh).add(n[2])}
   if(!rh.size&&!lh.size)return null;
@@ -2711,7 +2803,7 @@ function bkInvOf(name,low){if(low==null)return-1;const p=AUTO.parseChord(name.re
   const d=(low-p.root+12)%12;return{0:0,3:1,4:1,6:2,7:2,8:2,9:3,10:3,11:3}[d]??-1}
 function bkName(){return bk.root+bk.kind}
 function bkVoicing(){
-  if(bk.from&&bk.video){const vn=bkVideoNotes(bk.from);if(vn)return bkFromVideo(bk.from,vn)}
+  if(bk.from&&bk.video){const vn=bkVideoNotes(bk.from,bk.ci);if(vn)return bkFromVideo(bk.from,vn)}
   const full=bk.from||bkName(),[main,slash]=full.replace(/[()]/g,'').split('/');
   const vo=voicing(full);if(!vo)return null;
   let rh=vo.rh.map(x=>({...x}));const n=rh.length,inv=Math.min(bk.inv,n-1);
@@ -2753,9 +2845,10 @@ function bkRender(){
   bkButtons('bookKind',BK_KINDS,bk.from?null:bk.kind,v=>{bk.kind=v;bk.from=null;bkRender()});
   const n=vo?vo.n:3,invs=[[0,'Grondligging'],[1,'1e omkering'],[2,'2e omkering']];if(n>=4)invs.push([3,'3e omkering']);
   bkButtons('bookInv',invs.slice(0,Math.max(1,Math.min(n,4))),vo?vo.inv:0,v=>{if(vo&&vo.video&&v===vo.inv)return;bk.inv=v;bk.video=false;bkRender()});
-  const hasVid=!!(bk.from&&bkVideoNotes(bk.from));$('bookVidBox').hidden=!hasVid;$('bookVid').checked=hasVid&&bk.video;
-  const song=bkSongChords();$('bookSongBox').hidden=!song.length;$('bookQuizBtn').hidden=song.length<2;
-  bkButtons('bookSong',song.map(c=>[c,bkPretty(c)]),bk.from,v=>{bk.from=v;bk.inv=0;bk.video=true;bkRender()});
+  const hasVid=!!(bk.from&&bkVideoNotes(bk.from,bk.ci));$('bookVidBox').hidden=!hasVid;$('bookVid').checked=hasVid&&bk.video;
+  const song=bkSongChords();$('bookSongBox').hidden=!song.length;$('bookQuizBtn').hidden=$('bookPhQuiz').hidden=song.length<2;
+  $('bookOrderBox').hidden=song.length<2;$('bookOrder').checked=!!bk.order;$('viewBook').classList.toggle('has-song',song.length>0);
+  bkButtons('bookSong',song.map(c=>[c,bkPretty(c)]),bk.from,v=>{bk.from=v;bk.ci=null;bk.inv=0;bk.video=true;bkRender()});
   $('bookBass').checked=bk.bass;$('bookFixed').checked=kbFixed();
   $('bookName').textContent=bkPretty(vo?vo.name:(bk.from||bkName()));
   const info=$('bookInfo');info.textContent='';
@@ -2771,19 +2864,37 @@ function bkRender(){
   if(vt){const d=document.createElement('div');d.className='vid';d.textContent='In de video: '+vt.replace('Rechts: ','rechts ').replace(' · Links: ',', links ')+'.';info.appendChild(d)}
   store.set('oef-book',bk);
 }
-function bookOpen(){bkPrev=!$('viewPlay').hidden?'play':!$('viewSheet').hidden?'sheet':'lib';
+function bookOpen(from){bkPrev=typeof from==='string'?from:!$('viewPlay').hidden?'play':!$('viewSheet').hidden?'sheet':'lib';
+  const ph=bkPrev==='phone'||bkPrev==='phfree';
+  document.querySelector('#viewBook .b-title').textContent=bkPrev==='phone'&&phSong?phSong.title:'Akkoordenboek';
   if(bkPrev==='play'&&!v.paused)v.pause();
   if(bkPrev==='sheet'){if(typeof met!=='undefined'&&met.on)metStop()}
-  $('bookBackLbl').textContent=bkPrev==='play'?'Terug naar video':bkPrev==='sheet'?'Terug naar blad':'Bibliotheek';
+  $('bookBackLbl').textContent=ph?'Nummers':bkPrev==='play'?'Terug naar video':bkPrev==='sheet'?'Terug naar blad':'Bibliotheek';
+  bk.ci=null;
   if(bk.from&&!bkSongChords().includes(bk.from)){bk.from=null;bk.video=true}
+  if(!bk.from&&bkPrev==='phone'){const s=bkSongChords();if(s.length)bk.from=s[0]}
   $('viewBook').hidden=false;bkRender();setTimeout(()=>$('bookBack').focus(),30)}
-function bookClose(){if(bkq.on)bkqStop();$('bookScore').hidden=true;$('viewBook').hidden=true}
+function bookClose(){if(bkq.on)bkqStop();$('bookScore').hidden=true;$('viewBook').hidden=true;if(bkPrev==='phone'||bkPrev==='phfree')phRender()}
 ['bookLib','bookPlay','bookSheet'].forEach(id=>$(id).onclick=bookOpen);
 $('bookBack').onclick=bookClose;$('bookToggle').onclick=bookClose;
 // K opens the book from the video, and closes it again
 document.addEventListener('keydown',e=>{if((e.key!=='k'&&e.key!=='K')||e.metaKey||e.ctrlKey||e.altKey||!$('viewBook').hidden||$('viewPlay').hidden||e.target.matches('input,select,textarea')||!$('drawer').hidden)return;e.preventDefault();bookOpen()});
 $('bookVid').onchange=()=>{if(bkq.on){bk.video=$('bookVid').checked;bkqInv();bkqRender();bkqArm();return}const cur=bkVoicing();bk.video=$('bookVid').checked;if(!bk.video)bk.inv=cur&&cur.video&&cur.inv>=0?cur.inv:0;bkRender()};
 $('bookBass').onchange=()=>{bk.bass=$('bookBass').checked;bkRender()};
+$('bookOrder').onchange=()=>{bk.order=$('bookOrder').checked;store.set('oef-book',bk)};
+$('bookHear').onclick=bkHear;$('bookPhQuiz').onclick=bkqStart;
+// "Laat horen": play the chord as shown (bass first, then the right hand)
+function bkHear(){const vo=bkVoicing();if(!vo||!actx())return;const t=AC.currentTime+.03;
+  const lhs=bk.bass?(vo.lhs||(vo.lh?[vo.lh]:[])):[];lhs.forEach(x=>tone(x.m,t,2.4,.17));
+  vo.rh.forEach((x,i)=>tone(x.m,t+.05+i*.03,2.4,.15));lsn.deafUntil=performance.now()+2900}
+// swipe left or right over the chord to go to the next or previous chord of the song
+{let sx=null,sy=0;const area=document.querySelector('#viewBook .b-main');
+  area.addEventListener('touchstart',e=>{if(e.target.closest('#bookSong,.b-btns,select'))return void(sx=null);const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+  area.addEventListener('touchend',e=>{if(sx==null||bkq.on)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
+    if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;const song=bkSongChords();if(song.length<2)return;
+    let i=song.indexOf(bk.from);i=i<0?0:(i+(dx<0?1:-1)+song.length)%song.length;
+    bk.from=song[i];bk.ci=null;bk.inv=0;bk.video=true;bkRender();
+    const b=$('bookSong').children[i];if(b)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})},{passive:true})}
 $('bookFixed').onchange=()=>{store.set('oef-kb-fixed',$('bookFixed').checked);bkRender();if(typeof spShow==='function'&&spN())spShow()};
 // while the book is open, keys belong to the book (space must not start the video behind it)
 document.addEventListener('keydown',e=>{if($('viewBook').hidden)return;if(e.key==='Escape'||((e.key==='k'||e.key==='K')&&!e.metaKey&&!e.ctrlKey&&!e.target.matches('input,select,textarea'))){e.preventDefault();bookClose();e.stopPropagation();return}if(e.key!=='Tab')e.stopPropagation()},true);
@@ -2792,25 +2903,29 @@ document.addEventListener('keydown',e=>{if($('viewBook').hidden)return;if(e.key=
    checks it, otherwise you check yourself after "Laat zien". Chords you miss come back more
    often. After a round you get a score per chord. */
 const BKQ_ROUND=12;
-const bkq={on:false,list:[],stats:{},n:0,cur:null,last:null,shown:false,helped:false,t:0};
+const bkq={on:false,list:[],stats:{},n:0,cur:null,last:null,shown:false,helped:false,t:0,order:false,seq:[]};
+const bkqRound=()=>bkq.order?bkq.seq.length:BKQ_ROUND;
 {const v=store.get('oef-book-strict');if(v!==null&&isFinite(v))$('bookStrict').value=v}
 $('bookStrict').onchange=()=>{lsn.good=0;store.set('oef-book-strict',+$('bookStrict').value)};
 function bkqStart(){const list=bkSongChords();if(!list.length)return;
-  Object.assign(bkq,{on:true,list,stats:{},n:0,cur:null,last:null,shown:false,helped:false});
-  $('bookScore').hidden=true;document.querySelector('.b-pick').classList.add('quizzing');$('bookQ').hidden=false;bkqNext()}
+  // in song order: every chord as it comes along (a chord held over a line break counts once)
+  const sh=bkSrcSheet(),seq=[];if(bk.order&&sh)sh.chords.forEach((c,i)=>{if(!seq.length||sh.chords[seq[seq.length-1]].name!==c.name)seq.push(i)});
+  Object.assign(bkq,{on:true,list,stats:{},n:0,cur:null,last:null,shown:false,helped:false,order:seq.length>1,seq});
+  $('bookScore').hidden=true;document.querySelector('.b-pick').classList.add('quizzing');$('viewBook').classList.add('quizzing');$('bookQ').hidden=false;bkqNext()}
 function bkqPick(){const w=bkq.list.map(c=>{const st=bkq.stats[c]||{good:0,bad:0};return c===bkq.last&&bkq.list.length>1?0:1+3*st.bad+(st.good+st.bad?0:1)});
   let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return bkq.list[i]}return bkq.list[0]}
-function bkqNext(){clearTimeout(bkq.t);if(bkq.n>=BKQ_ROUND)return bkqEnd();
-  bkq.cur=bkqPick();bkq.last=bkq.cur;bkq.n++;bkq.shown=false;bkq.helped=false;bk.from=bkq.cur;bkqInv();
+function bkqNext(){clearTimeout(bkq.t);if(bkq.n>=bkqRound())return bkqEnd();
+  if(bkq.order){bk.ci=bkq.seq[bkq.n];bkq.cur=bkSrcSheet().chords[bk.ci].name}else{bk.ci=null;bkq.cur=bkqPick()}
+  bkq.last=bkq.cur;bkq.n++;bkq.shown=false;bkq.helped=false;bk.from=bkq.cur;bkqInv();
   $('bookQGood').hidden=$('bookQBad').hidden=true;$('bookQShow').hidden=false;bkqRender();bkqArm()}
 // without "Zoals in de video" every question asks a random inversion, so you learn them all
-function bkqInv(){if(bk.video&&bkVideoNotes(bkq.cur))return;let n=3;try{const vo=voicing(bkq.cur);if(vo)n=vo.rh.length}catch(e){}bk.inv=Math.floor(Math.random()*Math.min(n,4))}
+function bkqInv(){if(bk.video&&bkVideoNotes(bkq.cur,bk.ci))return;let n=3;try{const vo=voicing(bkq.cur);if(vo)n=vo.rh.length}catch(e){}bk.inv=Math.floor(Math.random()*Math.min(n,4))}
 function bkqRender(){
-  $('bookQCount').textContent='Vraag '+bkq.n+' van '+BKQ_ROUND;
+  $('bookQCount').textContent=(bkq.order?'Akkoord ':'Vraag ')+bkq.n+' van '+bkqRound();bkqCtx();
   const st=Object.values(bkq.stats),g=st.reduce((a,x)=>a+x.good,0),b=st.reduce((a,x)=>a+x.bad,0);
   $('bookQTally').hidden=false;$('bookQTally').textContent='Tot nu toe: '+g+' goed, '+b+' fout';
-  $('bookVidBox').hidden=!bkVideoNotes(bkq.cur);$('bookVid').checked=bk.video;
-  if(bkq.shown){bkRender();$('bookVidBox').hidden=!bkVideoNotes(bkq.cur);return}
+  $('bookVidBox').hidden=!bkVideoNotes(bkq.cur,bk.ci);$('bookVid').checked=bk.video;
+  if(bkq.shown){bkRender();$('bookVidBox').hidden=!bkVideoNotes(bkq.cur,bk.ci);return}
   const vo=bkVoicing();
   let ask='Speel dit akkoord';
   if(vo){const lo=vo.rh[0]?vo.rh[0].n:'';ask='Speel in '+(vo.inv>=0?INV[vo.inv]+' ('+lo+' onderin)':lo+' onderin');
@@ -2834,7 +2949,14 @@ function bkqHeard(mine){if(!bkq.on)return;const ok=!bkq.helped;
   $('bookQMsg').textContent=(ok?'Goed! ':'Zo is hij goed. ')+(mine?'Jij speelde: '+gripShort(mine)+'.':'');
   const st=bkq.stats[bkq.cur]||(bkq.stats[bkq.cur]={good:0,bad:0});ok?st.good++:st.bad++;
   clearTimeout(bkq.t);bkq.t=setTimeout(()=>{if(bkq.on)bkqNext0()},1600)}
-function bkqNext0(){if(bkq.n>=BKQ_ROUND)return bkqEnd();bkqNext()}
+function bkqNext0(){if(bkq.n>=bkqRound())return bkqEnd();bkqNext()}
+// in song order: where in the song you are, with the words under this chord underlined
+function bkqCtx(){const el=$('bookQCtx'),sh=bkSrcSheet();el.textContent='';
+  if(!bkq.on||!bkq.order||!sh||bk.ci==null||!sh.chords[bk.ci]){el.hidden=true;return}
+  const c=sh.chords[bk.ci],line=sh.lines[c.li];let head='';for(let i=c.li;i>=0;i--)if(sh.lines[i].type==='head'){head=sh.lines[i].text;break}
+  if(head){const s=document.createElement('span');s.textContent=head+': ';el.appendChild(s)}
+  for(const ch of (line&&line.chunks)||[]){if(ch.ci===bk.ci){const b=document.createElement('b');b.textContent=ch.text.trim()?ch.text:'…';el.appendChild(b)}else el.append(ch.text)}
+  el.hidden=false}
 function bkqEnd(){const stats=bkq.stats;bkqStop();
   const names=Object.keys(stats).sort((a,b)=>stats[b].bad-stats[a].bad||a.localeCompare(b));
   const g=names.reduce((s,n)=>s+stats[n].good,0),b=names.reduce((s,n)=>s+stats[n].bad,0);
@@ -2849,7 +2971,42 @@ function bkqEnd(){const stats=bkq.stats;bkqStop();
   const again=document.createElement('button');again.className='primary';again.textContent='Nog een ronde';again.onclick=bkqStart;box.appendChild(again);
   box.hidden=false}
 function bkqStop(){clearTimeout(bkq.t);bkq.on=false;$('bookQTally').hidden=true;if(lsn.on&&lsn.mode==='book')lsnStop();
-  document.querySelector('.b-pick').classList.remove('quizzing');$('bookQ').hidden=true;bkRender()}
+  if(bkPrev==='phone'&&phSong)store.set('oef-ph-at-'+phSong.id,Date.now());
+  bk.ci=null;$('bookQCtx').hidden=true;
+  document.querySelector('.b-pick').classList.remove('quizzing');$('viewBook').classList.remove('quizzing');$('bookQ').hidden=true;bkRender()}
+
+/* ---------- phone: your songs, straight into the chord book ----------
+   On a phone the app opens with a list of your songs (sent from the Mac with "Naar telefoon",
+   without video). Tapping one opens the chord book with that song's chords. */
+let phSong=null;
+function phAgo(t){if(!t)return'nog niet geoefend';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'vandaag geoefend':d===1?'gisteren geoefend':d+' dagen geleden geoefend'}
+function phRender(){if(!PHONE)return;const ul=$('phList');ul.textContent='';
+  const key=it=>{const g=verGroup(it.id);return[(g?g.name:it.name).toLowerCase(),g?g.members.findIndex(m=>m.id===it.id):0]};
+  const list=library.slice().sort((a,b)=>{const x=key(a),y=key(b);return x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1]});
+  for(const it of list){const g=verGroup(it.id),m=g&&g.members.find(x=>x.id===it.id);
+    const n=store.get('oef-ph-n-'+it.id)??it.chordCount,bits=[];if(m)bits.push(m.label);if(n)bits.push(n+' akkoorden');bits.push(phAgo(store.get('oef-ph-at-'+it.id)));
+    const li=document.createElement('li'),b=document.createElement('button'),sp=document.createElement('span'),nm=document.createElement('b'),sm=document.createElement('small');
+    b.className='ph-song';nm.textContent=g?g.name:it.name;sm.textContent=bits.join(' · ');sp.append(nm,sm);b.appendChild(sp);b.onclick=()=>phOpen(it);li.appendChild(b);ul.appendChild(li)}
+  $('phEmpty').hidden=library.length>0}
+async function phOpen(it){$('phMsg').textContent='';
+  let d=null;try{const r=await fetch('/api/videos/'+it.id+'/sheet',{credentials:'same-origin'});if(r.ok)d=await r.json()}catch(e){}
+  if(!d||!d.text){$('phMsg').textContent='"'+it.name+'" heeft nog geen akkoordenblad. Maak dat eerst op je Mac en zet hem dan opnieuw op je telefoon.';return}
+  if(cur)unselect();
+  sheetData=null;sheet=parseSheet(d.text);events=(d.events||[]).filter(e=>isFinite(e.t)&&e.i>=0&&e.i<sheet.chords.length).sort((a,b)=>a.t-b.t);
+  setNotes(null);if(it.type!=='sheet'&&events.length){try{setNotes(await api('/api/videos/'+it.id+'/notes'))}catch(e){}}
+  const g=verGroup(it.id),m=g&&g.members.find(x=>x.id===it.id);
+  phSong={id:it.id,title:(g?g.name:it.name)+(m?' · '+m.label:'')};
+  store.set('oef-ph-n-'+it.id,new Set(sheet.chords.map(c=>c.name)).size);store.set('oef-ph-at-'+it.id,Date.now());
+  bk.from=null;bk.ci=null;bk.inv=0;bk.video=true;bookOpen('phone')}
+$('phFree').onclick=()=>{bk.from=null;bk.ci=null;bookOpen('phfree')};
+$('phFull').onclick=()=>{$('viewPhone').hidden=true;store.set('oef-phone-full',1)};
+$('phBack').onclick=()=>{$('viewPhone').hidden=false;store.set('oef-phone-full',0);phRender()};
+$('phImport').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';
+  for(const f of fs){$('phMsg').textContent=f.name+' toevoegen…';
+    try{if(typeof importPackage!=='function')throw new Error('toevoegen kan alleen in de telefoon-app zelf');
+      const items=await importPackage(f);$('phMsg').textContent=items.map(x=>x.name).join(', ')+' staat nu op je telefoon.'}
+    catch(err){$('phMsg').textContent=f.name+': '+err.message}}
+  await refresh()});
 $('bookQuizBtn').onclick=bkqStart;
 $('bookQShow').onclick=bkqShow;
 $('bookQGood').onclick=()=>bkqAnswer(true);$('bookQBad').onclick=()=>bkqAnswer(false);
@@ -2913,7 +3070,8 @@ async function verCompare(){
 $('cmpBack').onclick=()=>{$('viewCmp').hidden=true};
 document.addEventListener('keydown',e=>{if($('viewCmp').hidden)return;if(e.key==='Escape'){e.preventDefault();$('viewCmp').hidden=true}if(e.key!=='Tab')e.stopPropagation()},true);
 setSpeed(store.get('oef-speed')||75,false);updLoop();showNoteState(null);ipadReady().catch(e=>console.error(e)).then(boot).then(()=>{const v0=store.get('oef-view'),ls=library.find(x=>x.id===store.get('oef-last-sheet')&&x.type==='sheet');
-  if(v0==='sheet'&&ls)openSheet(ls);else if(v0==='play'&&cur)showView('play');else showView('lib')});
+  if(v0==='sheet'&&ls&&!PHONE)openSheet(ls);else if(v0==='play'&&cur)showView('play');else showView('lib');
+  if(PHONE){$('phBack').hidden=false;if(!store.get('oef-phone-full'))$('viewPhone').hidden=false;phRender()}});
 })();
 </script>
 

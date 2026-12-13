@@ -100,7 +100,10 @@ async function importPackage(blob) {
       // in een eigen Blob kopiëren, anders blijft het hele pakket bewaard
       await putFile(id + '/media', new Blob([await b.arrayBuffer()], { type: MIME[ext(it.file)] || '' }));
       it.size = b.size;
-    } else if (!old || !(await getFile(id + '/media'))) { it.file = null; if (it.type !== 'sheet') it.status = 'none'; }
+    } else if (!old || !(await getFile(id + '/media'))) {
+      // zonder video (voor de telefoon): de noten en het akkoordenblad zijn er wel
+      it.file = null; if (it.type !== 'sheet' && !files[id + '/noten.json']) it.status = 'none';
+    }
     if (files[id + '/noten.json']) await putFile(id + '/notes', JSON.parse(await files[id + '/noten.json'].text()));
     if (files[id + '/akkoordenblad.json']) await putFile(id + '/sheet', JSON.parse(await files[id + '/akkoordenblad.json'].text()));
     await putItem(it);

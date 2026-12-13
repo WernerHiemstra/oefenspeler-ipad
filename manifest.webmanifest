@@ -7,5 +7,21 @@
   "background_color": "#ffffff",
   "theme_color": "#b3263c",
   "lang": "nl",
-  "icons": [{ "src": "icon.png", "sizes": "180x180", "type": "image/png" }]
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }
