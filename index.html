@@ -652,7 +652,6 @@ a.btn{text-decoration:none}
     <ul class="ph-list"><li><button class="ph-song" id="phFree"><span><b>Alle akkoorden</b><small>Kies zelf grondtoon, soort en ligging</small></span></button></li></ul>
     <div class="ph-bar">
       <label class="btn big-btn primary" id="phAdd">Nummer toevoegen<input type="file" id="phImport" multiple hidden></label>
-      <button class="ph-link" id="phFull">Hele app openen</button>
     </div>
   </div>
 
@@ -3051,7 +3050,6 @@ async function phOpen(it){$('phMsg').textContent='';
   store.set('oef-ph-n-'+it.id,new Set(sheet.chords.map(c=>c.name)).size);store.set('oef-ph-at-'+it.id,Date.now());
   bk.from=null;bk.ci=null;bk.inv=0;bk.video=true;bookOpen('phone')}
 $('phFree').onclick=()=>{bk.from=null;bk.ci=null;bookOpen('phfree')};
-$('phFull').onclick=()=>{$('viewPhone').hidden=true;store.set('oef-phone-full',1)};
 $('phBack').onclick=()=>{$('viewPhone').hidden=false;store.set('oef-phone-full',0);phRender()};
 $('phImport').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';
   for(const f of fs){$('phMsg').textContent=f.name+' toevoegen…';
@@ -3123,7 +3121,7 @@ $('cmpBack').onclick=()=>{$('viewCmp').hidden=true};
 document.addEventListener('keydown',e=>{if($('viewCmp').hidden)return;if(e.key==='Escape'){e.preventDefault();$('viewCmp').hidden=true}if(e.key!=='Tab')e.stopPropagation()},true);
 setSpeed(store.get('oef-speed')||75,false);updLoop();showNoteState(null);ipadReady().catch(e=>console.error(e)).then(boot).then(()=>{const v0=store.get('oef-view'),ls=library.find(x=>x.id===store.get('oef-last-sheet')&&x.type==='sheet');
   if(v0==='sheet'&&ls&&!PHONE)openSheet(ls);else if(v0==='play'&&cur)showView('play');else showView('lib');
-  if(PHONE){$('phBack').hidden=false;if(!store.get('oef-phone-full'))$('viewPhone').hidden=false;phRender()}});
+  if(PHONE){$('viewPhone').hidden=false;phRender()}});
 })();
 </script>
 
