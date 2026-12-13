@@ -233,7 +233,10 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .lib-item form{grid-column:1/-1;padding-top:18px}
 .lib-item form input,.lib-item form button{height:48px;font-size:1rem}
 .access{border:0;padding:0;font-size:.95rem}
-.lib-item .toipad{grid-column:1/-1;justify-self:start;height:40px;padding:0 14px;font-size:.95rem}
+.lib-item{position:relative}
+.lib-item.has-ipad .pick{padding-right:52px}
+.lib-item .toipad{position:absolute;top:14px;right:14px;width:42px;height:42px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.lib-item .toipad:hover{color:var(--ink)}
 .lib-item .toipad.ok{color:var(--ok);border-color:var(--ok)}
 .import-btn input{display:none}
 
@@ -323,6 +326,12 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .sheetwrap .sheet-body.syncing .s-ch.tapped::after{content:"•"}
 .sheetwrap .s-line.nolyric .s-tx{display:none}
 .sheetwrap .s-line.nolyric{padding-block:4px}
+/* the stretch being repeated (A-B with Herhalen on): marked in the sheet, the rest dimmed */
+.sheet-body.looping .s-line,.sheet-body.looping .s-head{opacity:.4;transition:opacity .2s}
+.sheet-body.looping .s-line.inloop,.sheet-body.looping .s-head.inloop{opacity:1}
+.sheet-body.looping .s-line.inloop{box-shadow:inset 4px 0 0 var(--loop);background:var(--loop-soft)}
+.sheet-body.looping .s-line.inloop.cur{background:var(--cur-line)}
+.sheet-body.looping .s-line.inloop .s-ch.outloop{opacity:.35}
 .sheet-none{display:flex;flex-direction:column;gap:10px;align-items:flex-start;color:var(--muted)}
 .sheet-none p{margin:0}
 .notestate{display:flex;flex-direction:column;gap:8px}
@@ -1011,7 +1020,9 @@ async function ipadReady(){
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='oef-store.js';sc.onload=res;sc.onerror=()=>rej(new Error('oef-store.js niet geladen'));document.head.appendChild(sc)});
   const reg=await navigator.serviceWorker.register('sw.js');
-  if(navigator.serviceWorker.controller)return;
+  // a newer player online: take it over, then reload once
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(window.__oefCtl&&!window.__oefReloaded){window.__oefReloaded=1;location.reload()}});
+  if(navigator.serviceWorker.controller){window.__oefCtl=1;reg.update().catch(()=>{});return}
   await new Promise(res=>{navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});
     const w=reg.installing||reg.waiting;if(w)w.addEventListener('statechange',()=>{if(navigator.serviceWorker.controller)res()});else if(reg.active)location.reload()});
 }
@@ -1038,16 +1049,18 @@ async function importFiles(files){
 }
 $('importIn').addEventListener('change',e=>{importFiles(e.target.files);e.target.value=''});
 // on the Mac: put a song (with all its versions) in iCloud Drive for the iPad
+const IPAD_ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"></rect><path d="M12 7v7"></path><path d="M9 11l3 3 3-3"></path><path d="M11 18h2"></path></svg>';
+const OK_ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>';
 async function toIpad(it,btn){
-  btn.disabled=true;btn.textContent='Bezig…';
+  btn.disabled=true;btn.style.opacity=.5;
   try{const d=await api('/api/videos/'+it.id+'/export',{method:'POST'});
-    btn.disabled=false;btn.classList.add('ok');btn.textContent='Staat klaar voor je iPad';btn.title=d.path;
+    btn.disabled=false;btn.style.opacity='';btn.classList.add('ok');btn.innerHTML=OK_ICON;btn.title='Staat klaar voor je iPad';
     $('access').hidden=false;
     const msg=document.getElementById('exportMsg')||document.createElement('span');msg.id='exportMsg';msg.style.display='block';msg.style.marginTop='6px';
     msg.textContent='"'+d.name+'" staat klaar in de map Voor iPad (de Finder laat hem zien). Stuur hem met AirDrop naar je iPad: rechtermuisknop op het bestand, Deel, AirDrop. Op de iPad komt hij in Bestanden bij Downloads. Tik daarna in de Oefenspeler op je iPad op Liedje importeren en kies het bestand.';
     $('access').appendChild(msg)}
-  catch(e){btn.textContent='Mislukt: '+e.message}
-  setTimeout(()=>{btn.disabled=false;btn.classList.remove('ok');btn.textContent='Naar iPad'},6000);
+  catch(e){btn.style.opacity='';btn.title='Mislukt: '+e.message;btn.textContent='!'}
+  setTimeout(()=>{btn.disabled=false;btn.classList.remove('ok');btn.innerHTML=IPAD_ICON;btn.title='Naar iPad'},6000);
 }
 
 /* ---------- talking to the Mac ---------- */
@@ -1112,8 +1125,8 @@ function renderLib(){
     const ren=document.createElement('button');ren.className='ren';ren.textContent='Naam';ren.setAttribute('aria-label',it.name+' hernoemen');
     ren.onclick=()=>{renameId=it.id;delArm=null;renderLib()};
     li.append(pick,chip,ren,del);
-    if(!IPAD){const ip=document.createElement('button');ip.className='toipad';ip.textContent='Naar iPad';ip.setAttribute('aria-label',it.name+' naar je iPad zetten');
-      ip.onclick=()=>toIpad(it,ip);li.append(ip)}
+    if(!IPAD){const ip=document.createElement('button');ip.className='toipad';ip.innerHTML=IPAD_ICON;ip.title='Naar iPad';ip.setAttribute('aria-label',it.name+' naar je iPad zetten');
+      ip.onclick=()=>toIpad(it,ip);li.classList.add('has-ipad');li.append(ip)}
     ul.appendChild(li);
   }
 }
@@ -1789,7 +1802,7 @@ function renderSheet(){
       ch.append(top,tx);row.appendChild(ch)}
     if(ln.chunks.every(c=>!c.text.trim()))row.classList.add('nolyric');
     box.appendChild(row)});
-  markTapped();
+  loopKey='';markTapped();
 }
 function markTapped(){if($('sheetFrags'))$('sheetFrags').disabled=!hasSections();const set=new Set(events.map(e=>e.i));document.querySelectorAll('#sheetBody .s-ch[data-ci]').forEach(el=>el.classList.toggle('tapped',set.has(+el.dataset.ci)))
   $('sheetStatus').textContent=sheet?(events.length?new Set(events.map(e=>e.i)).size+' van '+sheet.chords.length+' akkoorden meegetikt':'Nog niet meegetikt'):''}
@@ -1799,9 +1812,31 @@ function chordClick(ci){
   const e=evs.find(e=>e.t>=v.currentTime-0.3)||evs[0];v.currentTime=Math.max(0,e.t-0.6);
 }
 function evIndexAt(t){let lo=0,hi=events.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(events[m].t<=t+0.03){r=m;lo=m+1}else hi=m-1}return r}
+let loopKey='';
+// mark the chords that sound inside the repeated A-B stretch, and their lines
+function markLoop(){
+  const on=looping&&A!=null&&B!=null&&events.length>0;
+  let sig=0;if(on)for(const e of events)sig+=e.t*(e.i+1);
+  const key=on?A+'|'+B+'|'+events.length+'|'+sig.toFixed(3):'off';if(key===loopKey)return;loopKey=key;
+  const box=$('sheetBody');
+  box.querySelectorAll('.inloop,.outloop').forEach(el=>el.classList.remove('inloop','outloop'));
+  if(!on){box.classList.remove('looping');return}
+  const ins=new Set();const k0=evIndexAt(A+0.05);if(k0>=0&&events[k0].t<B)ins.add(events[k0].i);
+  for(const e of events)if(e.t>A+0.05&&e.t<B-0.1)ins.add(e.i);
+  if(!ins.size){box.classList.remove('looping');return}
+  box.classList.add('looping');
+  let firstLine=null;
+  box.querySelectorAll('.s-ch[data-ci]').forEach(el=>{const row=el.closest('.s-line');
+    if(ins.has(+el.dataset.ci)){row.classList.add('inloop');if(!firstLine)firstLine=row}});
+  box.querySelectorAll('.s-line.inloop .s-ch[data-ci]').forEach(el=>{if(!ins.has(+el.dataset.ci))el.classList.add('outloop')});
+  // light up the heading of a section the loop starts in
+  if(firstLine){let h=firstLine.previousElementSibling;while(h&&!h.classList.contains('s-head'))h=h.previousElementSibling;if(h)h.classList.add('inloop')}
+  box.querySelectorAll('.s-head').forEach(h=>{let x=h.nextElementSibling;while(x&&!x.classList.contains('s-line'))x=x.nextElementSibling;if(x&&x.classList.contains('inloop'))h.classList.add('inloop')});
+}
 let lastSheetKey='';
 function sheetTick(t){
   if(!sheet||$('sheetView').hidden)return;
+  markLoop();
   const k=evIndexAt(t),curCi=k>=0?events[k].i:-1;
   let nextCi=k+1<events.length?events[k+1].i:(curCi>=0&&curCi+1<sheet.chords.length?curCi+1:(k<0&&sheet.chords.length?0:-1));
   if(syncing)nextCi=cursor<sheet.chords.length?cursor:-1;
