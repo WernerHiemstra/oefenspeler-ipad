@@ -234,8 +234,7 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .lib-item form input,.lib-item form button{height:48px;font-size:1rem}
 .access{border:0;padding:0;font-size:.95rem}
 .lib-item{position:relative}
-.lib-item.has-ipad .pick{padding-right:104px}
-.lib-item .tophone{right:62px}
+.lib-item.has-ipad .pick{padding-right:52px}
 .lib-item .toipad{position:absolute;top:14px;right:14px;width:42px;height:42px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .lib-item .toipad:hover{color:var(--ink)}
 .lib-item .toipad.ok{color:var(--ok);border-color:var(--ok)}
@@ -435,7 +434,7 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .b-info .vid{color:var(--muted)}
 @media (max-width:760px){.b-main{grid-template-columns:1fr;overflow:auto}.b-name .big{font-size:3rem}.book-open .lbl{display:none}}
 .b-pick.quizzing .b-free,.b-pick.quizzing #bookSong,.b-pick.quizzing #bookQuizBtn{display:none}
-.b-pick.quizzing>.b-bass{display:none}
+.b-pick.quizzing>.b-bass,.b-pick.quizzing #bookOrderBox{display:none}
 .b-tally{margin:0;font-size:1rem}
 .b-song{display:grid;gap:12px;justify-items:start;padding-bottom:20px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 .b-song .k{margin-bottom:0}
@@ -1135,15 +1134,16 @@ const PHONE_ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" st
 const OK_ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>';
 async function toIpad(it,btn,phone){
   btn.disabled=true;btn.style.opacity=.5;
-  try{const d=await api('/api/videos/'+it.id+'/export'+(phone?'?video=0':''),{method:'POST'});
-    btn.disabled=false;btn.style.opacity='';btn.classList.add('ok');btn.innerHTML=OK_ICON;btn.title=phone?'Staat klaar voor je telefoon':'Staat klaar voor je iPad';
+  try{const d=await api('/api/videos/'+it.id+'/export'+(phone?'?video=0':'?video=both'),{method:'POST'});
+    btn.disabled=false;btn.style.opacity='';btn.classList.add('ok');btn.innerHTML=OK_ICON;btn.title=phone?'Staat klaar voor je telefoon':'Staat klaar voor je iPad en telefoon';
     $('access').hidden=false;
     const msg=document.getElementById('exportMsg')||document.createElement('span');msg.id='exportMsg';msg.style.display='block';msg.style.marginTop='6px';
     msg.textContent=phone?'"'+d.name+'" staat klaar in de map Voor telefoon, zonder video dus klein. Op je telefoon: open de Oefenspeler, tik op Nummer toevoegen, kies Bladeren en dan iCloud Drive › '+d.folder+'. Als hij daar nog niet staat, wacht dan even tot iCloud hem heeft overgezet.'
-      :'"'+d.name+'" staat klaar in de map Voor iPad (de Finder laat hem zien). Stuur hem met AirDrop naar je iPad: rechtermuisknop op het bestand, Deel, AirDrop. Op de iPad komt hij in Bestanden bij Downloads. Tik daarna in de Oefenspeler op je iPad op Liedje importeren en kies het bestand.';
+      :'"'+d.name+'" staat klaar voor allebei. iPad: hij staat in de map Voor iPad (de Finder laat hem zien). Stuur hem met AirDrop naar je iPad: rechtermuisknop op het bestand, Deel, AirDrop. Op de iPad komt hij in Bestanden bij Downloads; tik daarna in de Oefenspeler op Liedje importeren en kies het bestand.'
+        +(d.phone?' Telefoon: een klein bestand zonder video staat in de map Voor telefoon. Open op je telefoon de Oefenspeler, tik op Nummer toevoegen, kies Bladeren en dan iCloud Drive › '+d.phone.folder+'.':'');
     $('access').appendChild(msg)}
   catch(e){btn.style.opacity='';btn.title='Mislukt: '+e.message;btn.textContent='!'}
-  setTimeout(()=>{btn.disabled=false;btn.classList.remove('ok');btn.innerHTML=phone?PHONE_ICON:IPAD_ICON;btn.title=phone?'Naar telefoon (zonder video)':'Naar iPad'},6000);
+  setTimeout(()=>{btn.disabled=false;btn.classList.remove('ok');btn.innerHTML=phone?PHONE_ICON:IPAD_ICON;btn.title=phone?'Naar telefoon (zonder video)':'Naar iPad en telefoon'},6000);
 }
 
 /* ---------- talking to the Mac ---------- */
@@ -1208,10 +1208,8 @@ function renderLib(){
     const ren=document.createElement('button');ren.className='ren';ren.textContent='Naam';ren.setAttribute('aria-label',it.name+' hernoemen');
     ren.onclick=()=>{renameId=it.id;delArm=null;renderLib()};
     li.append(pick,chip,ren,del);
-    if(!IPAD){const ip=document.createElement('button');ip.className='toipad';ip.innerHTML=IPAD_ICON;ip.title='Naar iPad';ip.setAttribute('aria-label',it.name+' naar je iPad zetten');
-      ip.onclick=()=>toIpad(it,ip);li.classList.add('has-ipad');li.append(ip);
-      const tp=document.createElement('button');tp.className='toipad tophone';tp.innerHTML=PHONE_ICON;tp.title='Naar telefoon (zonder video)';tp.setAttribute('aria-label',it.name+' naar je telefoon zetten, zonder video');
-      tp.onclick=()=>toIpad(it,tp,true);li.append(tp)}
+    if(!IPAD){const ip=document.createElement('button');ip.className='toipad';ip.innerHTML=IPAD_ICON;ip.title='Naar iPad en telefoon';ip.setAttribute('aria-label',it.name+' naar je iPad en telefoon zetten');
+      ip.onclick=()=>toIpad(it,ip);li.classList.add('has-ipad');li.append(ip)}
     ul.appendChild(li);
   }
 }
@@ -2955,7 +2953,11 @@ function bkqCtx(){const el=$('bookQCtx'),sh=bkSrcSheet();el.textContent='';
   if(!bkq.on||!bkq.order||!sh||bk.ci==null||!sh.chords[bk.ci]){el.hidden=true;return}
   const c=sh.chords[bk.ci],line=sh.lines[c.li];let head='';for(let i=c.li;i>=0;i--)if(sh.lines[i].type==='head'){head=sh.lines[i].text;break}
   if(head){const s=document.createElement('span');s.textContent=head+': ';el.appendChild(s)}
-  for(const ch of (line&&line.chunks)||[]){if(ch.ci===bk.ci){const b=document.createElement('b');b.textContent=ch.text.trim()?ch.text:'…';el.appendChild(b)}else el.append(ch.text)}
+  const chunks=(line&&line.chunks)||[];
+  // a line without words (intro): the chords before it by name, this one as a question mark
+  if(!chunks.some(ch=>ch.text.trim())){chunks.filter(ch=>ch.ci>=0).forEach((ch,k)=>{if(k)el.append(' ');
+      if(ch.ci===bk.ci){const b=document.createElement('b');b.textContent='?';el.appendChild(b)}else el.append(ch.ci<bk.ci?bkPretty(sh.chords[ch.ci].name):'…')})}
+  else for(const ch of chunks){if(ch.ci===bk.ci){const b=document.createElement('b');b.textContent=ch.text.trim()?ch.text:'…';el.appendChild(b)}else el.append(ch.text)}
   el.hidden=false}
 function bkqEnd(){const stats=bkq.stats;bkqStop();
   const names=Object.keys(stats).sort((a,b)=>stats[b].bad-stats[a].bad||a.localeCompare(b));
