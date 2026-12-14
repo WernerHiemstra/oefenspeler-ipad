@@ -2,7 +2,7 @@
    Deze service worker speelt de rol van de Mac-server: hij beantwoordt de /api- en
    /media-verzoeken van de speler uit de opslag van de iPad zelf (IndexedDB), en bewaart
    de speler zelf zodat hij ook zonder internet opent. */
-const SHELL = 'oef-shell-v4';
+const SHELL = 'oef-shell-v5';
 const FONTS = 'oef-fonts-v1';
 const SHELL_FILES = ['./', 'index.html', 'oef-store.js', 'icon.png', 'icon-512.png', 'logo.svg', 'apple-touch-icon.png', 'manifest.webmanifest'];
 
@@ -162,7 +162,8 @@ self.addEventListener('fetch', e => {
     e.respondWith((async () => {
       const c = await caches.open(SHELL);
       try {
-        const r = await fetch(e.request, { cache: 'no-cache' });
+        // a navigation Request can't be passed together with options (Safari throws), so use its address
+        const r = await fetch(e.request.mode === 'navigate' ? e.request.url : e.request, { cache: 'no-cache' });
         if (r.ok) c.put(e.request, r.clone());
         return r;
       } catch (x) {
