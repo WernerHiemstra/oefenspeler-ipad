@@ -300,8 +300,8 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .nowcol{display:flex;flex-direction:column;gap:10px}
 .nownext{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
 .nownext .k{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.nownext .big{font-family:var(--f-display);font-weight:700;font-size:6rem;line-height:1;letter-spacing:-.03em;min-width:1ch}
-.nownext .mid{font-family:var(--f-display);font-weight:500;font-size:3rem;line-height:1;color:var(--loop);padding-bottom:6px}
+.nownext .big{font-family:var(--f-display);font-weight:700;font-size:calc(6rem*var(--fit,1));line-height:1;letter-spacing:-.03em;min-width:1ch}
+.nownext .mid{font-family:var(--f-display);font-weight:500;font-size:calc(3rem*var(--fit,1));line-height:1;color:var(--loop);padding-bottom:6px}
 .heard{font-family:var(--f-mono);font-size:.95rem;color:var(--muted)}
 .heard.grip{font-family:var(--f-body);color:var(--ink,inherit);margin-top:4px;line-height:1.35}
 .heard.grip:empty{display:none}
@@ -316,11 +316,11 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .sheetwrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .sheetwrap #sheetView{flex:1;min-height:0;gap:8px}
 .sheetwrap .sheet-body{flex:1;min-height:0;max-height:none;border:0;border-radius:0;padding:0 2px;background:transparent}
-.sheetwrap .s-ch{font-size:1.2rem;padding:2px 8px;min-height:1.5em}
+.sheetwrap .s-ch{font-size:calc(1.2rem*var(--fit,1));padding:2px 8px;min-height:1.5em}
 .sheetwrap .s-ch.on{background:var(--loop);color:var(--on-loop)}
 .sheetwrap .s-line.cur{background:var(--cur-line);box-shadow:none}
-.sheetwrap .s-tx{font-size:1rem}
-.sheetwrap .s-head{font-size:.8rem}
+.sheetwrap .s-tx{font-size:calc(1rem*var(--fit,1))}
+.sheetwrap .s-head{font-size:calc(.8rem*var(--fit,1))}
 .sheet-body.quiz .s-ch[data-ci]:not(.on):not(.reveal){background:var(--mask)}
 .sheetwrap .s-ch.tapped::after{content:none}
 .sheetwrap .sheet-body.syncing .s-ch.tapped::after{content:"•"}
@@ -432,14 +432,14 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .view-play.focus .p-right{flex-direction:column;gap:10px;padding:14px 22px}
 .view-play.focus .nowcol{width:auto;flex:none;border-right:0;padding-right:0;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .view-play.focus .nownext{flex-direction:row;align-items:flex-end;gap:22px}
-.view-play.focus .nownext .big{font-size:3.6rem}
-.view-play.focus .nownext .mid{font-size:2rem;padding-bottom:3px}
+.view-play.focus .nownext .big{font-size:calc(3.6rem*var(--fit,1))}
+.view-play.focus .nownext .mid{font-size:calc(2rem*var(--fit,1));padding-bottom:3px}
 .view-play.focus .heard,.view-play.focus .hand-row,.view-play.focus #live{display:none!important}
 .view-play.focus .focus-tools{display:flex}
 .view-play.focus .sheetwrap{border-top:1px solid var(--line);padding-top:10px}
-.view-play.focus .sheetwrap .s-ch{font-size:calc(1.9rem*var(--ss));padding:2px 10px;border-radius:6px}
-.view-play.focus .sheetwrap .s-tx{font-size:calc(1.45rem*var(--ss));line-height:1.3}
-.view-play.focus .sheetwrap .s-head{font-size:calc(1rem*var(--ss));margin:calc(18px*var(--ss)) 0 4px}
+.view-play.focus .sheetwrap .s-ch{font-size:calc(1.9rem*var(--ss)*var(--fit,1));padding:2px 10px;border-radius:6px}
+.view-play.focus .sheetwrap .s-tx{font-size:calc(1.45rem*var(--ss)*var(--fit,1));line-height:1.3}
+.view-play.focus .sheetwrap .s-head{font-size:calc(1rem*var(--ss)*var(--fit,1));margin:calc(18px*var(--ss)) 0 4px}
 .view-play.focus .sheetwrap .s-line{padding:calc(4px*var(--ss)) 10px;margin:0 -10px;border-radius:8px}
 .view-play.focus .sheetwrap .s-line.nolyric{padding-block:calc(6px*var(--ss))}
 .view-play.focus .frag-row{flex-wrap:wrap}
@@ -455,6 +455,21 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .s-ch .rep{font-family:var(--f-body);font-size:.62em;font-weight:600;color:var(--muted);margin-left:3px;vertical-align:super;line-height:0}
 .s-ch.on .rep{color:inherit;opacity:.85}
 .sheet-body.quiz .s-ch[data-ci]:not(.on):not(.reveal) .rep,.s-ch.hide .rep{visibility:hidden}
+
+/* ===== drag handle between video and chord card: each layout (normal/Blad groot, landscape/portrait) keeps its own split ===== */
+.p-main{position:relative}
+.p-split{position:absolute;z-index:5;touch-action:none;user-select:none;-webkit-user-select:none;cursor:col-resize;display:flex;align-items:center;justify-content:center}
+.p-split::before{content:"";width:5px;height:56px;border-radius:3px;background:var(--key-edge);transition:background .15s,transform .15s}
+.p-split:hover::before,.p-split.drag::before{background:var(--loop)}
+.p-split.drag::before{transform:scale(1.15)}
+.p-split.tb{cursor:row-resize}
+.p-split.tb::before{width:56px;height:5px}
+.view-play.split .p-main{grid-template-columns:minmax(0,var(--vr)) minmax(240px,var(--sr))}
+@media (orientation:portrait),(max-width:900px){
+  .view-play.split .p-main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--vr)) minmax(0,var(--sr))}
+  .view-play.split .p-left .stage{flex:1 1 auto;aspect-ratio:auto;min-height:90px}
+}
+.view-play.splitting,.view-play.splitting *{cursor:inherit}
 
 /* ===== sheet-music projects (no video) ===== */
 .lib-actions{display:flex;gap:10px;flex-wrap:wrap}
@@ -759,6 +774,7 @@ a.btn{text-decoration:none}
         </div>
       </section>
 
+      <div class="p-split" id="pSplit" role="separator" aria-label="Sleep om video en akkoordenblad groter of kleiner te maken" title="Sleep om video en blad groter of kleiner te maken. Dubbeltik zet het terug."></div>
       <aside class="p-right" aria-label="Akkoorden">
         <button id="repsBtn" aria-pressed="true" aria-label="Hoe vaak achter elkaar tonen" title="Toon bij elk akkoord hoe vaak het achter elkaar wordt aangeslagen">×2</button>
         <button id="focusBtn" aria-pressed="false" aria-label="Akkoordenblad groot" title="Akkoordenblad groot, video klein (G)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg><span class="lbl">Blad groot</span></button>
@@ -2992,7 +3008,7 @@ function bookOpen(from){bkPrev=typeof from==='string'?from:!$('viewPlay').hidden
 function bookClose(){$('bookVideo').pause();if(bkq.on)bkqStop();$('bookScore').hidden=true;$('viewBook').hidden=true;if(bkPrev==='phone'||bkPrev==='phfree')phRender()}
 ['bookLib','bookPlay','bookSheet'].forEach(id=>$(id).onclick=bookOpen);
 /* Blad groot: read along on the chord sheet, the video stays small */
-function setFocus(on){$('viewPlay').classList.toggle('focus',on);$('focusBtn').setAttribute('aria-pressed',on?'true':'false');store.set('oef-focus',on);lastSheetKey=''}
+function setFocus(on){$('viewPlay').classList.toggle('focus',on);$('focusBtn').setAttribute('aria-pressed',on?'true':'false');store.set('oef-focus',on);lastSheetKey='';if(window.__splitReady)loadSplit()}
 function setSheetSize(x){x=Math.min(2,Math.max(.7,+x||1));$('viewPlay').style.setProperty('--ss',x);$('sheetSize').value=x;store.set('oef-sheet-size',x);lastSheetKey=''}
 function setReps(on){$('viewPlay').classList.toggle('reps-off',!on);$('repsBtn').setAttribute('aria-pressed',on?'true':'false');store.set('oef-reps',on)}
 $('repsBtn').onclick=()=>setReps($('viewPlay').classList.contains('reps-off'));
@@ -3001,6 +3017,33 @@ $('focusBtn').onclick=()=>setFocus(!$('viewPlay').classList.contains('focus'));
 $('sheetSize').oninput=e=>setSheetSize(e.target.value);
 setSheetSize(store.get('oef-sheet-size')||1);setFocus(!!store.get('oef-focus'));
 document.addEventListener('keydown',e=>{if((e.key==='g'||e.key==='G')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$('viewPlay').hidden&&!e.target.matches('input,select,textarea')){e.preventDefault();$('focusBtn').click()}});
+/* drag handle: video vs chord card */
+const splitMQ=matchMedia('(orientation:portrait),(max-width:900px)');
+function splitKey(){return 'oef-split-'+($('viewPlay').classList.contains('focus')?'f':'n')+(splitMQ.matches?'p':'l')}
+function placeSplit(){const h=$('pSplit'),m=h.parentElement,r=m.querySelector('.p-right'),l=m.querySelector('.p-left');if(!r||!l||!r.offsetWidth)return;
+  const tb=splitMQ.matches;h.classList.toggle('tb',tb);
+  /* letters shrink (never grow) when the chord card is dragged smaller than its standard size */
+  const vp=$('viewPlay'),fo=vp.classList.contains('focus'),d=tb?(fo?2/2.6:1/2.35):(fo?.75:1/3.35);
+  const tot=tb?l.offsetHeight+r.offsetHeight:l.offsetWidth+r.offsetWidth,have=tb?r.offsetHeight:r.offsetWidth;
+  const fit=vp.classList.contains('split')?Math.max(.6,Math.min(1,have/(tot*d))):1;vp.style.setProperty('--fit',fit.toFixed(3));
+  if(tb){const y=(l.offsetTop+l.offsetHeight+r.offsetTop)/2;Object.assign(h.style,{left:l.offsetLeft+'px',width:l.offsetWidth+'px',top:(y-14)+'px',height:'28px'})}
+  else{const x=(l.offsetLeft+l.offsetWidth+r.offsetLeft)/2;Object.assign(h.style,{top:l.offsetTop+'px',height:l.offsetHeight+'px',left:(x-14)+'px',width:'28px'})}}
+function applySplit(v){const vp=$('viewPlay');if(v==null){vp.classList.remove('split');vp.style.removeProperty('--vr');vp.style.removeProperty('--sr')}
+  else{vp.classList.add('split');vp.style.setProperty('--vr',v.toFixed(3)+'fr');vp.style.setProperty('--sr',(1-v).toFixed(3)+'fr')}
+  lastSheetKey='';requestAnimationFrame(placeSplit)}
+function loadSplit(){const v=store.get(splitKey());applySplit(typeof v==='number'?v:null)}
+(function(){const h=$('pSplit');let drag=false,lastTap=0;
+  h.addEventListener('pointerdown',e=>{e.preventDefault();if(Date.now()-lastTap<350){store.set(splitKey(),null);loadSplit();lastTap=0;return}
+    drag=true;h.setPointerCapture(e.pointerId);h.classList.add('drag');$('viewPlay').classList.add('splitting')});
+  h.addEventListener('pointermove',e=>{if(!drag)return;const m=h.parentElement,cs=getComputedStyle(m),rc=m.getBoundingClientRect(),tb=splitMQ.matches;
+    let v;if(tb){const top=rc.top+parseFloat(cs.paddingTop),tot=rc.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-parseFloat(cs.rowGap||16);v=(e.clientY-top-8)/tot}
+    else{const left=rc.left+parseFloat(cs.paddingLeft),tot=rc.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-parseFloat(cs.columnGap||16);v=(e.clientX-left-8)/tot}
+    v=Math.min(.85,Math.max(.12,v));applySplit(v);h.dataset.v=v});
+  const end=()=>{if(!drag)return;drag=false;lastTap=h.dataset.v?0:Date.now();h.classList.remove('drag');$('viewPlay').classList.remove('splitting');if(h.dataset.v)store.set(splitKey(),+h.dataset.v);delete h.dataset.v};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+  splitMQ.addEventListener?splitMQ.addEventListener('change',loadSplit):splitMQ.addListener(loadSplit);
+  if(window.ResizeObserver)new ResizeObserver(placeSplit).observe(h.parentElement);
+  addEventListener('resize',placeSplit);window.__splitReady=true;loadSplit()})();
 $('bookBack').onclick=bookClose;$('bookToggle').onclick=bookClose;
 // K opens the book from the video, and closes it again
 document.addEventListener('keydown',e=>{if((e.key!=='k'&&e.key!=='K')||e.metaKey||e.ctrlKey||e.altKey||!$('viewBook').hidden||$('viewPlay').hidden||e.target.matches('input,select,textarea')||!$('drawer').hidden)return;e.preventDefault();bookOpen()});
