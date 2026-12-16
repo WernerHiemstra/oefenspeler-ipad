@@ -491,6 +491,27 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .view-play.novideo .p-main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
 .view-play.novideo .p-split::before{background:var(--loop);opacity:.55}
 
+/* ===== print: the chord sheet on a plain white A4 ===== */
+#printBtn{position:absolute;top:12px;right:118px;z-index:2;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px}
+#printSheet{display:none}
+@media print{
+  @page{size:A4;margin:16mm 16mm 18mm}
+  html,body{background:#fff!important;color:#000!important;height:auto!important;overflow:visible!important}
+  body>*:not(#printSheet){display:none!important}
+  #printSheet{display:block;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:#000}
+  #printSheet h1{font-size:20pt;margin:0 0 2pt;font-weight:700}
+  #printSheet .ps-sub{font-size:9.5pt;color:#555;margin:0 0 12pt}
+  #printSheet h2{font-size:9.5pt;letter-spacing:.08em;text-transform:uppercase;color:#444;margin:12pt 0 3pt;font-weight:700;break-after:avoid}
+  #printSheet .ps-gap{height:6pt}
+  #printSheet .ps-line{display:flex;flex-wrap:wrap;align-items:flex-end;margin:0 0 4pt;break-inside:avoid}
+  #printSheet .ps-chunk{display:inline-flex;flex-direction:column;white-space:pre}
+  #printSheet .ps-ch{font-family:Menlo,"SF Mono",Consolas,monospace;font-weight:700;font-size:12pt;min-height:1.25em;padding-right:6pt;color:#000}
+  #printSheet .ps-ch sup{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:7.5pt;font-weight:600;color:#666;margin-left:1pt}
+  #printSheet .ps-tx{font-size:11.5pt;line-height:1.3}
+  #printSheet .ps-line.nolyric .ps-tx{display:none}
+  #printSheet .ps-line.nolyric .ps-ch{padding-right:16pt}
+}
+
 /* ===== sheet-music projects (no video) ===== */
 .lib-actions{display:flex;gap:10px;flex-wrap:wrap}
 .lib-item .pick.sheet{flex-direction:column;gap:4px}
@@ -695,6 +716,7 @@ a.btn{text-decoration:none}
 </head>
 <body>
 
+<div id="printSheet" aria-hidden="true"></div>
 <div id="root">
   <section class="panel login" id="login" hidden aria-label="Inloggen">
     <h1>Oefenspeler</h1>
@@ -796,6 +818,7 @@ a.btn{text-decoration:none}
 
       <div class="p-split" id="pSplit" role="separator" aria-label="Sleep om video en akkoordenblad groter of kleiner te maken" title="Sleep om video en blad groter of kleiner te maken. Helemaal naar de rand: alleen het blad. Dubbeltik zet het terug."></div>
       <aside class="p-right" aria-label="Akkoorden">
+        <button id="printBtn" aria-label="Akkoordenblad printen of als PDF bewaren" title="Akkoordenblad printen of als PDF bewaren (wit A4)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg></button>
         <button id="repsBtn" aria-pressed="true" aria-label="Hoe vaak achter elkaar tonen" title="Toon bij elk akkoord hoe vaak het achter elkaar wordt aangeslagen">×2</button>
         <button id="focusBtn" aria-pressed="false" aria-label="Akkoordenblad groot" title="Akkoordenblad groot, video klein (G)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg><span class="lbl">Blad groot</span></button>
         <div class="nowcol">
@@ -2037,6 +2060,22 @@ function chordReps(){const r=new Map();if(!events.length||!notes.length)return r
     const src=on[1].length?on[1]:on[0];let n=0,last=-9;for(const t of src){if(t-last>0.08)n++;last=t}
     if(n)r.set(events[k].i,(r.get(events[k].i)||0)+n)}
   return r}
+/* print / save as PDF: the chord sheet with lyrics and the x-counts on plain white A4 */
+function printSheet(){if(!sheet)return;const box=$('printSheet');box.textContent='';
+  const auto=chordReps(),man=manualReps(),cnt=ci=>man[ci]!=null?man[ci]:(auto.get(ci)||0);
+  const h=document.createElement('h1');h.textContent=$('fileName').textContent;box.appendChild(h);
+  const ver=document.querySelector('#verSeg [aria-pressed="true"]'),sub=document.createElement('p');sub.className='ps-sub';
+  sub.textContent=[ver&&!$('verSeg').hidden?ver.textContent:'',new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})].filter(Boolean).join(' · ');box.appendChild(sub);
+  sheet.lines.forEach(ln=>{
+    if(ln.type==='head'){const e=document.createElement('h2');e.textContent=ln.text;box.appendChild(e);return}
+    if(ln.type==='gap'){const e=document.createElement('div');e.className='ps-gap';box.appendChild(e);return}
+    const row=document.createElement('div');row.className='ps-line';
+    for(const c of ln.chunks){const ch=document.createElement('span');ch.className='ps-chunk';const top=document.createElement('span');top.className='ps-ch';
+      if(c.ci>=0){top.textContent=sheet.chords[c.ci].name;const n=cnt(c.ci);if(n>=2||man[c.ci]!=null){const x=document.createElement('sup');x.textContent='×'+n;top.appendChild(x)}}
+      const tx=document.createElement('span');tx.className='ps-tx';tx.textContent=c.text||' ';ch.append(top,tx);row.appendChild(ch)}
+    if(ln.chunks.every(c=>!c.text.trim()))row.classList.add('nolyric');box.appendChild(row)});
+  const t=document.title;document.title=$('fileName').textContent+' - akkoorden';window.print();setTimeout(()=>{document.title=t},1000)}
+$('printBtn').onclick=printSheet;
 function manualReps(){return sheetData&&sheetData.reps||{}}
 function markReps(){const r=chordReps(),man=manualReps();document.querySelectorAll('#sheetBody .s-ch[data-ci]').forEach(el=>{let x=el.querySelector('.rep');const ci=+el.dataset.ci,own=man[ci]!=null,n=own?man[ci]:(r.get(ci)||0);
   if(n<2&&!own){if(x)x.remove();return}if(!x){x=document.createElement('sup');x.className='rep';el.appendChild(x)}x.textContent='×'+n;x.classList.toggle('own',own);
