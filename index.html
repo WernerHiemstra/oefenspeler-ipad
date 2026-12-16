@@ -421,14 +421,11 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .focus-tools .k{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .focus-tools input[type=range]{flex:1;min-width:120px;max-width:320px;accent-color:var(--loop);height:32px}
 .focus-tools .aa{font-family:var(--f-display);font-weight:700;color:var(--muted);line-height:1}
-#focusBtn[aria-pressed="true"]{background:var(--loop);color:var(--on-loop);border-color:var(--loop)}
 .p-right{position:relative}
 .sheet-tools{display:none}
 .view-play.focus .sheet-tools{display:flex}
 .sheet-tools .focus-tools{flex:1}
-#focusBtn{position:absolute;top:12px;right:14px;z-index:2;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px}
-#focusBtn .lbl{display:none}
-#repsBtn{position:absolute;top:12px;right:66px;z-index:2;width:44px;height:44px;padding:0;border-radius:10px;font-family:var(--f-mono);font-weight:600;font-size:.95rem}
+#repsBtn{position:absolute;top:12px;right:14px;z-index:2;width:44px;height:44px;padding:0;border-radius:10px;font-family:var(--f-mono);font-weight:600;font-size:.95rem}
 #repsBtn[aria-pressed="true"]{background:var(--loop);color:var(--on-loop);border-color:var(--loop)}
 .view-play.reps-off .s-ch .rep{display:none}
 @media (orientation:portrait),(max-width:900px){.view-play:not(.focus) .sheetwrap{padding-top:52px}}
@@ -492,7 +489,7 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .view-play.novideo .p-split::before{background:var(--loop);opacity:.55}
 
 /* ===== print: the chord sheet on a plain white A4 ===== */
-#printBtn{position:absolute;top:12px;right:118px;z-index:2;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px}
+#printBtn{position:absolute;top:12px;right:66px;z-index:2;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px}
 #printSheet{display:none}
 @media print{
   @page{size:A4;margin:16mm 16mm 18mm}
@@ -820,7 +817,6 @@ a.btn{text-decoration:none}
       <aside class="p-right" aria-label="Akkoorden">
         <button id="printBtn" aria-label="Akkoordenblad printen of als PDF bewaren" title="Akkoordenblad printen of als PDF bewaren (wit A4)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg></button>
         <button id="repsBtn" aria-pressed="true" aria-label="Hoe vaak achter elkaar tonen" title="Toon bij elk akkoord hoe vaak het achter elkaar wordt aangeslagen">×2</button>
-        <button id="focusBtn" aria-pressed="false" aria-label="Akkoordenblad groot" title="Akkoordenblad groot, video klein (G)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg><span class="lbl">Blad groot</span></button>
         <div class="nowcol">
           <div class="nownext">
             <div><div class="k">Nu</div><div class="big" id="sheetNow">–</div></div>
@@ -1168,7 +1164,7 @@ function gripText(name,rh,lh){
 function videoGrip(t){
   if(!sheet||!events.length)return null;const k=evIndexAt(t);if(k<0)return null;
   const ev=events[k],end=k+1<events.length?events[k+1].t:ev.t+4,rh=new Set(),lh=new Set();
-  for(let i=0;i<notes.length;i++){const n=notes[i];if(n[0]<ev.t-0.4)continue;if(n[0]>=end-0.4)break;(hands[i]?rh:lh).add(n[2])}
+  for(let i=0;i<notes.length;i++){const n=notes[i];if(n[0]<ev.t-0.12)continue;if(n[0]>=end-0.12)break;(hands[i]?rh:lh).add(n[2])}
   const nm=sheet.chords[ev.i].name;
   if(handMode==='l')return{name:nm,text:leftText(lh)};
   if(handMode==='r')lh.clear();
@@ -2988,7 +2984,7 @@ function bkVideoNotes(name,ci){
   let k=ci!=null?events.findIndex(e=>e.i===ci):-1;
   if(k<0)k=events.findIndex(e=>sheet.chords[e.i]&&sheet.chords[e.i].name===name);if(k<0)return null;
   const ev=events[k],end=k+1<events.length?events[k+1].t:ev.t+4,rh=new Set(),lh=new Set();
-  for(let i=0;i<notes.length;i++){const n=notes[i];if(n[0]<ev.t-0.4)continue;if(n[0]>=end-0.4)break;(hands[i]?rh:lh).add(n[2])}
+  for(let i=0;i<notes.length;i++){const n=notes[i];if(n[0]<ev.t-0.12)continue;if(n[0]>=end-0.12)break;(hands[i]?rh:lh).add(n[2])}
   if(!rh.size&&!lh.size)return null;
   return{rh:[...rh].sort((a,b)=>a-b),lh:[...lh].sort((a,b)=>a-b),t:ev.t}}
 // a usual fingering for keys held together by one hand
@@ -3095,18 +3091,18 @@ function bookOpen(from){bkPrev=typeof from==='string'?from:!$('viewPlay').hidden
 function bookClose(){$('bookVideo').pause();if(bkq.on)bkqStop();$('bookScore').hidden=true;$('viewBook').hidden=true;if(bkPrev==='phone'||bkPrev==='phfree')phRender()}
 ['bookLib','bookPlay','bookSheet'].forEach(id=>$(id).onclick=bookOpen);
 /* Blad groot: read along on the chord sheet, the video stays small */
-function setFocus(on){$('viewPlay').classList.toggle('focus',on);$('focusBtn').setAttribute('aria-pressed',on?'true':'false');store.set('oef-focus',on);lastSheetKey='';if(window.__splitReady)loadSplit()}
+/* the calm big-letter mode follows the split: chord card wider (or taller) than the video */
+function setFocus(on){$('viewPlay').classList.toggle('focus',on);lastSheetKey=''}
 function setSheetSize(x){x=Math.min(2,Math.max(.7,+x||1));$('viewPlay').style.setProperty('--ss',x);$('sheetSize').value=x;store.set('oef-sheet-size',x);lastSheetKey=''}
 function setReps(on){$('viewPlay').classList.toggle('reps-off',!on);$('repsBtn').setAttribute('aria-pressed',on?'true':'false');store.set('oef-reps',on)}
 $('repsBtn').onclick=()=>setReps($('viewPlay').classList.contains('reps-off'));
 setReps(store.get('oef-reps')!==false);
-$('focusBtn').onclick=()=>setFocus(!$('viewPlay').classList.contains('focus'));
 $('sheetSize').oninput=e=>setSheetSize(e.target.value);
-setSheetSize(store.get('oef-sheet-size')||1);setFocus(!!store.get('oef-focus'));
-document.addEventListener('keydown',e=>{if((e.key==='g'||e.key==='G')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$('viewPlay').hidden&&!e.target.matches('input,select,textarea')){e.preventDefault();$('focusBtn').click()}});
+setSheetSize(store.get('oef-sheet-size')||1);
+document.addEventListener('keydown',e=>{if((e.key==='g'||e.key==='G')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$('viewPlay').hidden&&!e.target.matches('input,select,textarea')){e.preventDefault();const f=$('viewPlay').classList.contains('focus');store.set(splitKey(),f?null:.3);loadSplit()}});
 /* drag handle: video vs chord card */
 const splitMQ=matchMedia('(orientation:portrait),(max-width:900px)');
-function splitKey(){return 'oef-split-'+($('viewPlay').classList.contains('focus')?'f':'n')+(splitMQ.matches?'p':'l')}
+function splitKey(){return 'oef-split-'+(splitMQ.matches?'p':'l')}
 function placeSplit(){const h=$('pSplit'),m=h.parentElement,r=m.querySelector('.p-right'),l=m.querySelector('.p-left');if(!r||!l||!r.offsetWidth)return;
   const tb=splitMQ.matches;h.classList.toggle('tb',tb);
   /* video pushed away completely: the handle sits on the edge of the chord card */
@@ -3116,10 +3112,10 @@ function placeSplit(){const h=$('pSplit'),m=h.parentElement,r=m.querySelector('.
   /* letters shrink (never grow) when the chord card is dragged smaller than its standard size */
   const vp=$('viewPlay'),fo=vp.classList.contains('focus'),d=tb?(fo?2/2.6:1/2.35):(fo?.75:1/3.35);
   const tot=tb?l.offsetHeight+r.offsetHeight:l.offsetWidth+r.offsetWidth,have=tb?r.offsetHeight:r.offsetWidth;
-  const fit=vp.classList.contains('split')?Math.max(.6,Math.min(1,have/(tot*d))):1;vp.style.setProperty('--fit',fit.toFixed(3));
+  const fit=vp.classList.contains('split')&&!fo?Math.max(.6,Math.min(1,have/(tot*d))):1;vp.style.setProperty('--fit',fit.toFixed(3));
   if(tb){const y=(l.offsetTop+l.offsetHeight+r.offsetTop)/2;Object.assign(h.style,{left:l.offsetLeft+'px',width:l.offsetWidth+'px',top:(y-14)+'px',height:'28px'})}
   else{const x=(l.offsetLeft+l.offsetWidth+r.offsetLeft)/2;Object.assign(h.style,{top:l.offsetTop+'px',height:l.offsetHeight+'px',left:(x-14)+'px',width:'28px'})}}
-function applySplit(v){const vp=$('viewPlay');vp.classList.toggle('novideo',v===0);if(v==null){vp.classList.remove('split');vp.style.removeProperty('--vr');vp.style.removeProperty('--sr')}
+function applySplit(v){const vp=$('viewPlay');vp.classList.toggle('novideo',v===0);setFocus(v!=null&&v<.5);if(v==null){vp.classList.remove('split');vp.style.removeProperty('--vr');vp.style.removeProperty('--sr')}
   else{vp.classList.add('split');vp.style.setProperty('--vr',v.toFixed(3)+'fr');vp.style.setProperty('--sr',(1-v).toFixed(3)+'fr')}
   lastSheetKey='';requestAnimationFrame(placeSplit)}
 function loadSplit(){const v=store.get(splitKey());applySplit(typeof v==='number'?v:null)}
@@ -3328,7 +3324,7 @@ async function verGrips(m){
   const sv=[notes,hands];notes=list.map(n=>n.slice(0,4)).sort((a,b)=>a[0]-b[0]);hands=assignHands(notes);dropEchoes();const N=notes,H=hands;[notes,hands]=sv;
   evs.forEach((ev,k)=>{const name=sh.chords[ev.i].name;if(res.map[name])return;
     const end=k+1<evs.length?evs[k+1].t:ev.t+4,rh=new Set(),lh=new Set();
-    for(let i=0;i<N.length;i++){const n=N[i];if(n[0]<ev.t-0.4)continue;if(n[0]>=end-0.4)break;(H[i]?rh:lh).add(n[2])}
+    for(let i=0;i<N.length;i++){const n=N[i];if(n[0]<ev.t-0.12)continue;if(n[0]>=end-0.12)break;(H[i]?rh:lh).add(n[2])}
     res.map[name]=gripShort(gripText(name,rh,lh))});
   return res}
 async function verCompare(){
