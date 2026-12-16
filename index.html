@@ -266,6 +266,10 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .track #mB{transform:translateX(-1px);border-bottom-left-radius:0}
 .track .marker.drag{cursor:grabbing;filter:brightness(1.15);box-shadow:0 0 0 3px var(--loop-soft),0 2px 8px rgba(0,0,0,.25)}
 .track.dragging{cursor:grabbing}
+/* Herhalen off: the A-B piece stays visible and draggable, but dimmed so the timeline is calmer */
+.track .region,.track .marker{transition:opacity .2s}
+.track.loop-off .region,.track.loop-off .marker{opacity:.35}
+.track.loop-off .marker:hover,.track.loop-off .marker.drag{opacity:1}
 .tl-card .time-row{font-size:.95rem}
 .frag-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .frag-row .label{margin-right:4px}
@@ -470,6 +474,17 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
   .view-play.split .p-left .stage{flex:1 1 auto;aspect-ratio:auto;min-height:90px}
 }
 .view-play.splitting,.view-play.splitting *{cursor:inherit}
+
+/* editing the ×-count */
+.s-ch .rep{cursor:pointer;padding:0 2px}
+.s-ch[data-ci]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.rep-pop{position:fixed;z-index:70;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:10px;min-width:230px}
+.rep-pop .rep-h{font-size:.95rem;color:var(--muted)}
+.rep-pop .rep-h b{font-family:var(--f-mono);color:var(--loop);font-size:1.1rem}
+.rep-pop .rep-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.rep-pop #repMinus,.rep-pop #repPlus{width:52px;height:48px;font-size:1.4rem;padding:0}
+.rep-pop #repN{font-family:var(--f-display);font-weight:700;font-size:2rem;min-width:2ch;text-align:center}
+.rep-pop #repAuto,.rep-pop #repDone{height:44px}
 
 /* ===== sheet-music projects (no video) ===== */
 .lib-actions{display:flex;gap:10px;flex-wrap:wrap}
@@ -1054,6 +1069,11 @@ a.btn{text-decoration:none}
   </div>
 
   <!-- ===== chord sheet editor ===== -->
+  <div class="rep-pop" id="repPop" hidden role="dialog" aria-label="Hoe vaak achter elkaar">
+    <div class="rep-h"><b id="repName"></b> keer achter elkaar</div>
+    <div class="rep-row"><button id="repMinus" aria-label="Minder">−</button><span id="repN">1</span><button id="repPlus" aria-label="Meer">+</button></div>
+    <div class="rep-row"><button id="repAuto">Automatisch</button><button id="repDone" class="primary">Klaar</button></div>
+  </div>
   <div class="modal" id="sheetModal" hidden>
     <div class="box" role="dialog" aria-modal="true" aria-labelledby="sheetModalTitle">
       <h2 id="sheetModalTitle">Akkoordenblad</h2>
@@ -1681,6 +1701,7 @@ function updLoop(){
   $('loopToggle').disabled=!has;$('clearLoop').disabled=A==null&&B==null;
   if(!has)looping=false;
   $('loopToggle').setAttribute('aria-pressed',looping);
+  $('track').classList.toggle('loop-off',!looping);
   let t;
   if(A==null&&B==null)t='Speel tot het begin van het lastige stuk en tik op A, daarna op B.';
   else if(B==null)t='A staat op '+fmt(A)+'. Tik op B aan het einde van het stuk.';
@@ -1980,7 +2001,7 @@ function saveSheet(now){
 $('sheetSave').onclick=()=>{
   const text=$('sheetIn').value;const p=parseSheet(text);
   if(!p.chords.length){$('sheetErr').textContent='Ik vind geen akkoorden. Staan ze op een eigen regel boven de tekst?';return}
-  const old=sheetData;applySheet({text,events:old&&old.text===text?old.events:[],stats:old?old.stats:{}});
+  const old=sheetData;applySheet({text,events:old&&old.text===text?old.events:[],stats:old?old.stats:{},reps:old&&old.text===text?old.reps:undefined});
   saveSheet(true);
   if(!(old&&old.text===text)&&notes.length)autoRun();
   else if(old&&old.text!==text&&old.events&&old.events.length)$('sheetStatus').textContent='Blad gewijzigd: tik de akkoorden opnieuw mee.';
@@ -2011,8 +2032,30 @@ function chordReps(){const r=new Map();if(!events.length||!notes.length)return r
     const src=on[1].length?on[1]:on[0];let n=0,last=-9;for(const t of src){if(t-last>0.08)n++;last=t}
     if(n)r.set(events[k].i,(r.get(events[k].i)||0)+n)}
   return r}
-function markReps(){const r=chordReps();document.querySelectorAll('#sheetBody .s-ch[data-ci]').forEach(el=>{let x=el.querySelector('.rep');const n=r.get(+el.dataset.ci)||0;
-  if(n<2){if(x)x.remove();return}if(!x){x=document.createElement('sup');x.className='rep';el.appendChild(x)}x.textContent='×'+n;x.title=n+' keer achter elkaar aangeslagen in de video'})}
+function manualReps(){return sheetData&&sheetData.reps||{}}
+function markReps(){const r=chordReps(),man=manualReps();document.querySelectorAll('#sheetBody .s-ch[data-ci]').forEach(el=>{let x=el.querySelector('.rep');const ci=+el.dataset.ci,own=man[ci]!=null,n=own?man[ci]:(r.get(ci)||0);
+  if(n<2&&!own){if(x)x.remove();return}if(!x){x=document.createElement('sup');x.className='rep';el.appendChild(x)}x.textContent='×'+n;x.classList.toggle('own',own);
+  x.title=own?n+' keer achter elkaar (zelf ingesteld). Tik om aan te passen.':n+' keer achter elkaar aangeslagen in de video. Tik om aan te passen.'})}
+/* editing the ×-count: tap the number, or hold a chord for half a second */
+let repCi=-1;
+function repOpen(ci,anchor){if(!sheet||!sheetData)return;repCi=ci;const box=$('repPop'),man=manualReps(),auto=chordReps().get(ci)||1;
+  $('repName').textContent=sheet.chords[ci].name;$('repN').textContent=man[ci]!=null?man[ci]:auto;$('repAuto').disabled=man[ci]==null;$('repAuto').textContent='Automatisch ('+auto+')';
+  box.hidden=false;const r=anchor.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight;
+  box.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';box.style.top=(r.bottom+8+h>innerHeight?Math.max(8,r.top-h-8):r.bottom+8)+'px'}
+function repSet(n){if(repCi<0||!sheetData)return;const reps=Object.assign({},manualReps());if(n==null)delete reps[repCi];else reps[repCi]=Math.max(1,Math.min(32,n));
+  sheetData.reps=reps;saveSheet(true);markReps();if(n==null){$('repN').textContent=chordReps().get(repCi)||1;$('repAuto').disabled=true}else{$('repN').textContent=reps[repCi];$('repAuto').disabled=false}}
+$('repMinus').onclick=()=>repSet(+$('repN').textContent-1);
+$('repPlus').onclick=()=>repSet(+$('repN').textContent+1);
+$('repAuto').onclick=()=>repSet(null);
+$('repDone').onclick=()=>{$('repPop').hidden=true;repCi=-1};
+document.addEventListener('pointerdown',e=>{if(!$('repPop').hidden&&!e.target.closest('#repPop,.rep'))$('repDone').click()},true);
+(function(){const body=$('sheetBody');let t=null,held=false;
+  body.addEventListener('click',e=>{const x=e.target.closest('.rep');if(x){e.stopPropagation();e.preventDefault();const ch=x.closest('.s-ch');repOpen(+ch.dataset.ci,ch);return}
+    if(held){e.stopPropagation();e.preventDefault();held=false}},true);
+  body.addEventListener('pointerdown',e=>{const ch=e.target.closest('.s-ch[data-ci]');held=false;clearTimeout(t);if(!ch||syncing||quiz)return;
+    t=setTimeout(()=>{held=true;repOpen(+ch.dataset.ci,ch)},550)});
+  ['pointerup','pointercancel','pointerleave','scroll'].forEach(k=>body.addEventListener(k,()=>clearTimeout(t),{passive:true}));
+  body.addEventListener('contextmenu',e=>{if(e.target.closest('.s-ch[data-ci]'))e.preventDefault()})})();
 function markTapped(){markReps();if($('sheetFrags'))$('sheetFrags').disabled=!hasSections();const set=new Set(events.map(e=>e.i));document.querySelectorAll('#sheetBody .s-ch[data-ci]').forEach(el=>el.classList.toggle('tapped',set.has(+el.dataset.ci)))
   $('sheetStatus').textContent=sheet?(events.length?new Set(events.map(e=>e.i)).size+' van '+sheet.chords.length+' akkoorden meegetikt':'Nog niet meegetikt'):''}
 function chordClick(ci){
