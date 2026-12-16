@@ -486,6 +486,11 @@ button[aria-pressed="true"]{background:var(--loop-soft);border-color:var(--loop)
 .rep-pop #repN{font-family:var(--f-display);font-weight:700;font-size:2rem;min-width:2ch;text-align:center}
 .rep-pop #repAuto,.rep-pop #repDone{height:44px}
 
+/* video pushed away completely: only the chord sheet, like playing from paper (sound keeps playing) */
+.view-play.novideo .p-left{display:none}
+.view-play.novideo .p-main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+.view-play.novideo .p-split::before{background:var(--loop);opacity:.55}
+
 /* ===== sheet-music projects (no video) ===== */
 .lib-actions{display:flex;gap:10px;flex-wrap:wrap}
 .lib-item .pick.sheet{flex-direction:column;gap:4px}
@@ -789,7 +794,7 @@ a.btn{text-decoration:none}
         </div>
       </section>
 
-      <div class="p-split" id="pSplit" role="separator" aria-label="Sleep om video en akkoordenblad groter of kleiner te maken" title="Sleep om video en blad groter of kleiner te maken. Dubbeltik zet het terug."></div>
+      <div class="p-split" id="pSplit" role="separator" aria-label="Sleep om video en akkoordenblad groter of kleiner te maken" title="Sleep om video en blad groter of kleiner te maken. Helemaal naar de rand: alleen het blad. Dubbeltik zet het terug."></div>
       <aside class="p-right" aria-label="Akkoorden">
         <button id="repsBtn" aria-pressed="true" aria-label="Hoe vaak achter elkaar tonen" title="Toon bij elk akkoord hoe vaak het achter elkaar wordt aangeslagen">×2</button>
         <button id="focusBtn" aria-pressed="false" aria-label="Akkoordenblad groot" title="Akkoordenblad groot, video klein (G)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg><span class="lbl">Blad groot</span></button>
@@ -3065,13 +3070,17 @@ const splitMQ=matchMedia('(orientation:portrait),(max-width:900px)');
 function splitKey(){return 'oef-split-'+($('viewPlay').classList.contains('focus')?'f':'n')+(splitMQ.matches?'p':'l')}
 function placeSplit(){const h=$('pSplit'),m=h.parentElement,r=m.querySelector('.p-right'),l=m.querySelector('.p-left');if(!r||!l||!r.offsetWidth)return;
   const tb=splitMQ.matches;h.classList.toggle('tb',tb);
+  /* video pushed away completely: the handle sits on the edge of the chord card */
+  if($('viewPlay').classList.contains('novideo')){$('viewPlay').style.setProperty('--fit',1);
+    if(tb)Object.assign(h.style,{left:r.offsetLeft+'px',width:r.offsetWidth+'px',top:Math.max(0,r.offsetTop-20)+'px',height:'20px'});
+    else Object.assign(h.style,{top:r.offsetTop+'px',height:r.offsetHeight+'px',left:Math.max(0,r.offsetLeft-20)+'px',width:'20px'});return}
   /* letters shrink (never grow) when the chord card is dragged smaller than its standard size */
   const vp=$('viewPlay'),fo=vp.classList.contains('focus'),d=tb?(fo?2/2.6:1/2.35):(fo?.75:1/3.35);
   const tot=tb?l.offsetHeight+r.offsetHeight:l.offsetWidth+r.offsetWidth,have=tb?r.offsetHeight:r.offsetWidth;
   const fit=vp.classList.contains('split')?Math.max(.6,Math.min(1,have/(tot*d))):1;vp.style.setProperty('--fit',fit.toFixed(3));
   if(tb){const y=(l.offsetTop+l.offsetHeight+r.offsetTop)/2;Object.assign(h.style,{left:l.offsetLeft+'px',width:l.offsetWidth+'px',top:(y-14)+'px',height:'28px'})}
   else{const x=(l.offsetLeft+l.offsetWidth+r.offsetLeft)/2;Object.assign(h.style,{top:l.offsetTop+'px',height:l.offsetHeight+'px',left:(x-14)+'px',width:'28px'})}}
-function applySplit(v){const vp=$('viewPlay');if(v==null){vp.classList.remove('split');vp.style.removeProperty('--vr');vp.style.removeProperty('--sr')}
+function applySplit(v){const vp=$('viewPlay');vp.classList.toggle('novideo',v===0);if(v==null){vp.classList.remove('split');vp.style.removeProperty('--vr');vp.style.removeProperty('--sr')}
   else{vp.classList.add('split');vp.style.setProperty('--vr',v.toFixed(3)+'fr');vp.style.setProperty('--sr',(1-v).toFixed(3)+'fr')}
   lastSheetKey='';requestAnimationFrame(placeSplit)}
 function loadSplit(){const v=store.get(splitKey());applySplit(typeof v==='number'?v:null)}
@@ -3081,7 +3090,7 @@ function loadSplit(){const v=store.get(splitKey());applySplit(typeof v==='number
   h.addEventListener('pointermove',e=>{if(!drag)return;const m=h.parentElement,cs=getComputedStyle(m),rc=m.getBoundingClientRect(),tb=splitMQ.matches;
     let v;if(tb){const top=rc.top+parseFloat(cs.paddingTop),tot=rc.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-parseFloat(cs.rowGap||16);v=(e.clientY-top-8)/tot}
     else{const left=rc.left+parseFloat(cs.paddingLeft),tot=rc.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-parseFloat(cs.columnGap||16);v=(e.clientX-left-8)/tot}
-    v=Math.min(.85,Math.max(.12,v));applySplit(v);h.dataset.v=v});
+    v=v<.05?0:Math.min(.85,Math.max(.12,v));applySplit(v);h.dataset.v=v});
   const end=()=>{if(!drag)return;drag=false;lastTap=h.dataset.v?0:Date.now();h.classList.remove('drag');$('viewPlay').classList.remove('splitting');if(h.dataset.v)store.set(splitKey(),+h.dataset.v);delete h.dataset.v};
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
   splitMQ.addEventListener?splitMQ.addEventListener('change',loadSplit):splitMQ.addListener(loadSplit);
