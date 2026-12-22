@@ -607,6 +607,25 @@ html:not(.phone) #bookPhQuiz{display:none}
 .phone .b-bad{border-color:var(--accent);color:var(--accent-text,var(--accent))}
 .phone #bookQMsg{text-align:center;margin:0;font-size:.9rem}
 .phone #bookQMsg:empty{display:none}
+/* phone quiz: tap the keys yourself, "Kijk na" checks them */
+.phone .tapping #bookKb{max-width:480px;align-self:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.phone .tapping .b-name .big{font-size:3.4rem}
+.phone .tapping #bookQMsg{min-height:2.7em;line-height:1.35;order:-1}
+.phone .tapping .b-q .b-btns #bookQCheck,.phone .tapping .b-q .b-btns #bookQNext{flex-basis:100%}
+.phone .tapping .b-q .b-btns #bookQShow{flex:1 1 auto;height:44px;font-size:.95rem;font-weight:400;padding:0 8px;background:transparent;border-color:var(--line);border-bottom-width:1px;color:var(--muted)}
+.phone .tapping .b-q .b-btns .b-small{flex:1 1 auto;padding:0 8px}
+@media (max-height:700px) and (orientation:portrait){
+  .phone .tapping .b-main{gap:6px}
+  .phone .tapping .b-name{margin:0;gap:2px}
+  .phone .tapping .b-name .big{font-size:2.2rem}
+  .phone .view-book.tapping .b-qctx{padding:5px 12px;font-size:.92rem}
+  .phone .tapping .b-q{padding:4px 0 6px;gap:4px}
+  .phone .tapping #bookQMsg{min-height:1.4em}
+  .phone .tapping .b-q .b-btns #bookQCheck,.phone .tapping .b-q .b-btns #bookQNext{height:46px}
+  .phone .tapping .b-q .b-btns #bookQShow,.phone .tapping .b-q .b-btns .b-small{height:38px}
+}
+.phone .tapping #bookQMsg.good{color:var(--ok);font-weight:600}
+.phone .tapping #bookQMsg.bad{color:var(--accent-text,var(--accent));font-weight:600}
 .phone .b-choose{order:10;position:sticky;bottom:0;margin-top:auto;background:var(--bg);padding:10px 0 12px}
 .phone .b-phbar{order:10;position:sticky;bottom:0;margin-top:auto;background:var(--bg);padding:10px 0 12px;flex-wrap:nowrap}
 .phone .b-phbar button{flex:1;height:56px;font-size:1.05rem}
@@ -940,7 +959,7 @@ a.btn{text-decoration:none}
         <div class="b-info" id="bookInfo"></div>
         <div class="b-q" id="bookQ" hidden>
           <p class="b-qcount" id="bookQCount"></p>
-          <div class="b-btns"><button class="primary" id="bookQShow">Laat zien</button><button class="b-good" id="bookQGood" hidden>Goed</button><button class="b-bad" id="bookQBad" hidden>Fout</button><button class="b-small" id="bookQListen" aria-pressed="false">Meeluisteren</button><button class="b-small" id="bookQStop">Stoppen</button></div>
+          <div class="b-btns"><button class="primary" id="bookQCheck" hidden>Kijk na</button><button class="primary" id="bookQNext" hidden>Volgende</button><button class="primary" id="bookQShow">Laat zien</button><button class="b-good" id="bookQGood" hidden>Goed</button><button class="b-bad" id="bookQBad" hidden>Fout</button><button class="b-small" id="bookQListen" aria-pressed="false">Meeluisteren</button><button class="b-small" id="bookQStop">Stoppen</button></div>
           <div class="s-listen" id="bookListenBox" hidden>
             <div class="meter" aria-hidden="true"><i id="bookLevel"></i></div>
             <label>Hoe streng <select id="bookStrict"><option value="0">Soepel</option><option value="1" selected>Normaal</option><option value="2">Streng</option></select></label>
@@ -2621,7 +2640,7 @@ function lsnStop(){
   if(lsn.stream)lsn.stream.getTracks().forEach(t=>t.stop());
   try{lsn.src&&lsn.src.disconnect()}catch(e){}
   lsn.stream=lsn.src=lsn.an=null;$('sListen').setAttribute('aria-pressed','false');$('sListenBox').hidden=true;$('sDiagBox').hidden=true;
-  $('quizListen').setAttribute('aria-pressed','false');$('quizListenBox').hidden=true;$('bookQListen').setAttribute('aria-pressed','false');$('bookListenBox').hidden=true;if(bkq.on&&bkq.shown){$('bookQGood').hidden=$('bookQBad').hidden=false}$('quizLsnMsg').hidden=true;$('quizGrip').hidden=true;$('quizLsnMsg').textContent='';lsn.need=null;
+  $('quizListen').setAttribute('aria-pressed','false');$('quizListenBox').hidden=true;$('bookQListen').setAttribute('aria-pressed','false');$('bookListenBox').hidden=true;if(bkq.on&&bkq.shown&&!bkq.graded){$('bookQGood').hidden=$('bookQBad').hidden=false}$('quizLsnMsg').hidden=true;$('quizGrip').hidden=true;$('quizLsnMsg').textContent='';lsn.need=null;
   document.querySelectorAll('#sNotes b.heard').forEach(b=>b.classList.remove('heard'));lock(false);
 }
 function lsnAnalyse(){
@@ -3194,7 +3213,7 @@ function bkqPick(){const w=bkq.list.map(c=>{const st=bkq.stats[c]||{good:0,bad:0
   let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return bkq.list[i]}return bkq.list[0]}
 function bkqNext(){clearTimeout(bkq.t);if(bkq.n>=bkqRound())return bkqEnd();
   if(bkq.order){bk.ci=bkq.seq[bkq.n];bkq.cur=bkSrcSheet().chords[bk.ci].name}else{bk.ci=null;bkq.cur=bkqPick()}
-  bkq.last=bkq.cur;bkq.n++;bkq.shown=false;bkq.helped=false;bk.from=bkq.cur;bkqInv();
+  bkq.last=bkq.cur;bkq.n++;bkq.shown=false;bkq.helped=false;bkq.graded=null;bkq.tap={rh:new Set(),lh:new Set()};bk.from=bkq.cur;bkqInv();
   $('bookQGood').hidden=$('bookQBad').hidden=true;$('bookQShow').hidden=false;bkqRender();bkqArm()}
 // without "Zoals in de video" every question asks a random inversion, so you learn them all
 function bkqInv(){if(bk.video&&bkVideoNotes(bkq.cur,bk.ci))return;let n=3;try{const vo=voicing(bkq.cur);if(vo)n=vo.rh.length}catch(e){}bk.inv=Math.floor(Math.random()*Math.min(n,4))}
@@ -3204,19 +3223,20 @@ function bkqRender(){
   const st=Object.values(bkq.stats),g=st.reduce((a,x)=>a+x.good,0),b=st.reduce((a,x)=>a+x.bad,0);
   $('bookQTally').hidden=false;$('bookQTally').textContent='Tot nu toe: '+g+' goed, '+b+' fout';
   $('bookVidBox').hidden=!bkVideoNotes(bkq.cur,bk.ci);$('bookVid').checked=bk.video;
-  if(bkq.shown){bkRender();$('bookVidBox').hidden=!bkVideoNotes(bkq.cur,bk.ci);return}
-  const vo=bkVoicing();
+  const vo=bkVoicing(),tap=PHONE&&!!vo&&(!bkq.shown||!!bkq.graded);
+  $('viewBook').classList.toggle('tapping',tap);$('bookQCheck').hidden=!tap||bkq.shown;$('bookQNext').hidden=!bkq.graded;$('bookQMsg').className='hint';
+  if(bkq.shown){bkRender();$('bookVidBox').hidden=!bkVideoNotes(bkq.cur,bk.ci);if(bkq.graded)bkqTapDraw(vo);return}
   let ask='Speel dit akkoord';
-  if(vo){const lo=vo.rh[0]?vo.rh[0].n:'';ask='Speel in '+(vo.inv>=0?INV[vo.inv]+' ('+lo+' onderin)':lo+' onderin');
+  if(vo){const lo=vo.rh[0]?vo.rh[0].n:'';if(lo)ask='Speel in '+(vo.inv>=0?INV[vo.inv]+' ('+lo+' onderin)':lo+' onderin');
     if(bk.bass&&vo.lh)ask+=', links '+vo.lh.n;if(vo.video&&!PHONE)ask+=', zoals in de video'}
   $('bookName').textContent=bkPretty(bkq.cur);$('bookInvName').textContent=ask;
-  bkDraw({rh:[],lhs:[],lh:null,range:vo});$('bookInfo').textContent='';$('bookVidWrap').hidden=true;$('bookVideo').pause();
-  if(!lsn.on||lsn.mode!=='book')$('bookQMsg').textContent=PHONE?'':'Speel het akkoord en tik dan op Laat zien. Of zet Meeluisteren aan, dan hoor ik zelf of het goed is.'}
+  if(tap)bkqTapDraw(vo);else bkDraw({rh:[],lhs:[],lh:null,range:vo});$('bookInfo').textContent='';$('bookVidWrap').hidden=true;$('bookVideo').pause();
+  if(!lsn.on||lsn.mode!=='book')$('bookQMsg').textContent=tap?bkqTapHint(vo):PHONE?'':'Speel het akkoord en tik dan op Laat zien. Of zet Meeluisteren aan, dan hoor ik zelf of het goed is.'}
 // what the microphone must hear: the keys as the book would show them
 function bkqNeed(){const vo=bkVoicing();if(!vo)return null;
   if(vo.video){const rh=[...new Set(vo.rh.map(x=>x.m%12))];return{rh,bass:vo.lh?vo.lh.m%12:rh[0]}}
   return lsnNeed({rh:vo.rh,lh:vo.lh},vo.name)}
-function bkqArm(){if(!lsn.on||lsn.mode!=='book'||!bkq.on)return;
+function bkqArm(){if(!lsn.on||lsn.mode!=='book'||!bkq.on||bkq.graded)return;
   lsn.need=bkqNeed();lsn.armedId=lsn.attId;lsn.att=null;lsn.deafUntil=performance.now()+300;if(lsn.floor!==null)lsnMsg(lsnPrompt())}
 function bkqShow(){if(!bkq.on||bkq.shown)return;bkq.shown=true;bkq.helped=true;$('bookQShow').hidden=true;
   const mic=lsn.on&&lsn.mode==='book';$('bookQGood').hidden=$('bookQBad').hidden=mic;bkqRender();
@@ -3228,6 +3248,76 @@ function bkqHeard(mine){if(!bkq.on)return;const ok=!bkq.helped;
   $('bookQMsg').textContent=(ok?'Goed! ':'Zo is hij goed. ')+(mine?'Jij speelde: '+gripShort(mine)+'.':'');
   const st=bkq.stats[bkq.cur]||(bkq.stats[bkq.cur]={good:0,bad:0});ok?st.good++:st.bad++;
   clearTimeout(bkq.t);bkq.t=setTimeout(()=>{if(bkq.on)bkqNext0()},1600)}
+/* phone: tap the keys, the app checks them. Two octaves per hand (keys 0-23, C to B); the octave you
+   pick does not matter, the notes and the lowest note (the inversion) do. */
+const TAP_W=30,TAP_BW=20,TAP_ROWS=[['rh','Rechts',150,94],['lh','Links (bas)',112,70]];
+const bkqTapRows=vo=>TAP_ROWS.filter(r=>r[0]==='rh'||bk.bass&&vo.lh);
+function bkqTapHint(vo){const t=bkq.tap,left=bkqTapRows(vo).length>1;
+  return !t.rh.size&&!t.lh.size?'Tik de toetsen aan die je zou spelen.':!t.rh.size?'Nu nog je rechterhand.':left&&!t.lh.size?'Nu nog de bas met links.':'Klaar? Tik op Kijk na.'}
+// right-hand shapes that count: the keys the book shows, and the full chord with the same note at the
+// bottom (the video sometimes leaves a note out or adds one). low null: any inversion.
+function bkqShapes(vo){const out=[];if(vo.rh.length)out.push({pcs:new Set(vo.rh.map(x=>x.m%12)),low:vo.rh[0].m%12});
+  if(vo.video){const full=voicing(bkq.cur);if(full){const pcs=new Set(full.rh.map(x=>x.m%12)),low=vo.rh.length?vo.rh[0].m%12:-1;out.push({pcs,low:pcs.has(low)?low:null})}}
+  return out}
+function bkqCheck(){if(!bkq.on||bkq.shown)return;const vo=bkVoicing();if(!vo)return;
+  const rh=[...bkq.tap.rh].sort((a,b)=>a-b),lh=[...bkq.tap.lh].sort((a,b)=>a-b),left=bkqTapRows(vo).length>1;if(!rh.length||left&&!lh.length)return;
+  const pcs=new Set(rh.map(m=>m%12)),same=s=>s.pcs.size===pcs.size&&[...pcs].every(p=>s.pcs.has(p)),low=s=>s.low==null||s.low===rh[0]%12;
+  const shapes=bkqShapes(vo),hit=shapes.find(s=>same(s)&&low(s)),turned=!hit&&shapes.find(same),names=bkqNames(vo);
+  // left: the asked bass at the bottom; other notes only if they belong to the chord
+  const okL=new Set([...(vo.lhs||[vo.lh]).filter(Boolean).map(x=>x.m%12),...shapes.flatMap(s=>[...s.pcs])]);
+  const lhOk=!left||lh[0]%12===vo.lh.m%12&&lh.every(m=>okL.has(m%12)),ok=!!hit&&lhOk;
+  // where the answer sits on the two octaves: the spot closest to what was tapped
+  const place=(ms,tapped)=>{if(!ms.length)return[];const b=ms[0]-ms[0]%12;let best=null,score=-1;
+    for(const o of [0,12]){const k=ms.map(m=>m-b+o);if(o&&k.some(m=>m>23))continue;const n=k.filter(m=>tapped.includes(m)).length;if(n>score){score=n;best=k}}
+    return best.map(m=>m>23?m-12:m)};
+  const up=s=>[...s.pcs].map(p=>s.low+(p-s.low+12)%12).sort((a,b)=>a-b); // this shape, from its lowest note up
+  const wantR=hit?rh:place(turned?up(turned):vo.rh.map(x=>x.m),rh),wantL=!left||lhOk?lh:place([vo.lh.m],lh);
+  bkq.graded={ok,rh:new Set(wantR),lh:new Set(wantL)};bkq.shown=true;$('bookQShow').hidden=true;lsn.need=null;
+  const st=bkq.stats[bkq.cur]||(bkq.stats[bkq.cur]={good:0,bad:0});ok?st.good++:st.bad++;
+  bkqRender();
+  let t;
+  if(ok)t='Goed!'+(vo.video&&vo.rh.length&&hit!==shapes[0]?' In de video gaat het net iets anders, zie hieronder.':'');
+  else{const list=a=>a.join(' en '),pick=(a,b)=>[...new Set(a.filter(m=>!b.includes(m)).map(m=>names(m)))],p=[];
+    if(turned)p.push('Rechts de juiste tonen, maar '+names(turned.low)+' moet onderin');
+    else if(!hit){const x=pick(rh,wantR),y=pick(wantR,rh);
+      if(x.length)p.push(list(x)+(x.length>1?' horen':' hoort')+' er niet bij');if(y.length)p.push('je miste '+list(y))}
+    if(!lhOk)p.push('links moet '+names(vo.lh.m)+' zijn');
+    const j=p.join(', ');t='Fout. '+j.charAt(0).toUpperCase()+j.slice(1)+'.'}
+  $('bookQMsg').textContent=t;$('bookQMsg').className='hint '+(ok?'good':'bad');
+  if(ok)bkq.t=setTimeout(()=>{if(bkq.on)bkqNext0()},1600)}
+function bkqNames(vo){const sp={},full=voicing(bkq.cur);if(full)[full.lh,...full.rh].forEach(x=>sp[x.m%12]=x.n);
+  return m=>bkPretty(sp[m%12]||NAMES[m%12])}
+function bkqTapDraw(vo){const kb=$('bookKb'),gr=bkq.graded,names=bkqNames(vo);kb.textContent='';let y=0;
+  for(const [hand,label,H,BH] of bkqTapRows(vo)){
+    kb.appendChild(svgEl('text',{x:1,y:y+13,'font-size':13,'font-weight':600,style:'fill:var(--muted)'},label));y+=20;
+    const on=bkq.tap[hand],want=gr&&gr[hand];
+    for(const black of [false,true])for(let m=0;m<24;m++){if(isBlack(m)!==black)continue;
+      const w=black?TAP_BW:TAP_W,h=black?BH:H,x=black?bkqWhite(m+1)*TAP_W-TAP_BW/2:bkqWhite(m)*TAP_W,t=on.has(m),need=want&&want.has(m),miss=need&&!t;
+      const col=t?(gr?(need?'var(--ok)':'var(--accent)'):'var(--loop)'):black?'var(--ebony)':'var(--key)';
+      kb.appendChild(svgEl('rect',{x:x+(miss?2:.5),y:y+(miss?2:.5),width:w-(miss?4:1),height:h-(miss?4:1),rx:3,'data-key':hand+m,
+        style:'fill:'+col+';stroke:'+(miss?'var(--ok);stroke-width:3;stroke-dasharray:5 4':black?'var(--ebony)':'var(--key-edge)')}));
+      if(gr&&(t||need))kb.appendChild(svgEl('text',{x:x+w/2,y:y+h-12,'text-anchor':'middle','font-size':black?11:14,'font-weight':700,style:'fill:'+(t||black?'#fff':'var(--ink)')},names(m)));
+      else if(m%12===0)kb.appendChild(svgEl('text',{x:x+w/2,y:y+h-10,'text-anchor':'middle','font-size':11,style:'fill:'+(t?'#fff':'var(--muted)')},'C'))}
+    y+=H+10}
+  kb.setAttribute('viewBox','0 0 '+14*TAP_W+' '+(y-9));
+  $('bookQCheck').disabled=!bkq.tap.rh.size||bkqTapRows(vo).length>1&&!bkq.tap.lh.size}
+const bkqWhite=m=>Math.floor(m/12)*7+[0,0,1,1,2,3,3,4,4,5,5,6][m%12];
+// which key is under this point; black keys get a little extra room for your finger
+function bkqKeyAt(e,vo){const kb=$('bookKb'),r=kb.getBoundingClientRect(),k=kb.viewBox.baseVal.width/r.width,x=(e.clientX-r.left)*k;let y=(e.clientY-r.top)*k;
+  for(const [hand,,H,BH] of bkqTapRows(vo)){y-=20;if(y<0)return null;
+    if(y<=H){if(y<=BH+3)for(let m=0;m<24;m++)if(isBlack(m)&&Math.abs(x-bkqWhite(m+1)*TAP_W)<=TAP_BW/2+2)return{hand,m};
+      const w=Math.min(13,Math.max(0,Math.floor(x/TAP_W)));for(let m=0;m<24;m++)if(!isBlack(m)&&bkqWhite(m)===w)return{hand,m}}
+    y-=H+10}
+  return null}
+// on lifting the finger, so scrolling over the keys taps nothing; several fingers at once is fine
+{const down=new Map(),kb=$('bookKb');
+  kb.addEventListener('pointerdown',e=>down.set(e.pointerId,[e.clientX,e.clientY]));
+  kb.addEventListener('pointercancel',e=>down.delete(e.pointerId));
+  kb.addEventListener('pointerup',e=>{const d=down.get(e.pointerId);down.delete(e.pointerId);
+    if(!d||!PHONE||!bkq.on||bkq.shown||Math.hypot(e.clientX-d[0],e.clientY-d[1])>12)return;
+    const vo=bkVoicing(),k=vo&&bkqKeyAt(e,vo);if(!k)return;const set=bkq.tap[k.hand];
+    if(set.has(k.m))set.delete(k.m);else{set.add(k.m);if(actx())tone((k.hand==='rh'?60:36)+k.m,AC.currentTime+.01,1.2,.16);lsn.deafUntil=performance.now()+1700}
+    bkqTapDraw(vo);if(!lsn.on||lsn.mode!=='book')$('bookQMsg').textContent=bkqTapHint(vo)})}
 function bkqNext0(){if(bkq.n>=bkqRound())return bkqEnd();bkqNext()}
 // in song order: where in the song you are, with the words under this chord underlined
 function bkqCtx(){const el=$('bookQCtx'),sh=bkSrcSheet();el.textContent='';
@@ -3253,7 +3343,7 @@ function bkqEnd(){const stats=bkq.stats;bkqStop();
   if(hard.length){const p=document.createElement('p');p.className='hint';p.textContent='Oefen nog even: '+hard.map(bkPretty).join(', ')+'. Tik ze aan bij In dit nummer om ze te bekijken.';box.appendChild(p)}
   const again=document.createElement('button');again.className='primary';again.textContent='Nog een ronde';again.onclick=bkqStart;box.appendChild(again);
   box.hidden=false}
-function bkqStop(){clearTimeout(bkq.t);bkq.on=false;$('bookQTally').hidden=true;if(lsn.on&&lsn.mode==='book')lsnStop();
+function bkqStop(){clearTimeout(bkq.t);bkq.on=false;bkq.graded=null;$('viewBook').classList.remove('tapping');$('bookQMsg').className='hint';$('bookQTally').hidden=true;if(lsn.on&&lsn.mode==='book')lsnStop();
   if(bkPrev==='phone'&&phSong)store.set('oef-ph-at-'+phSong.id,Date.now());
   bk.ci=null;$('bookQCtx').hidden=true;
   document.querySelector('.b-pick').classList.remove('quizzing');$('viewBook').classList.remove('quizzing');$('bookQ').hidden=true;bkRender()}
@@ -3291,7 +3381,7 @@ $('phImport').addEventListener('change',async e=>{const fs=[...e.target.files];e
     catch(err){$('phMsg').textContent=f.name+': '+err.message+oefDiag()}}
   await refresh()});
 $('bookQuizBtn').onclick=bkqStart;
-$('bookQShow').onclick=bkqShow;
+$('bookQShow').onclick=bkqShow;$('bookQCheck').onclick=bkqCheck;$('bookQNext').onclick=()=>{if(bkq.graded)bkqNext0()};
 $('bookQGood').onclick=()=>bkqAnswer(true);$('bookQBad').onclick=()=>bkqAnswer(false);
 $('bookQStop').onclick=()=>{const any=Object.keys(bkq.stats).length;any?bkqEnd():bkqStop()};
 $('bookQListen').onclick=()=>{if(lsn.on&&lsn.mode==='book')return lsnStop();if(lsn.on)lsnStop();lsnStart('book')};
